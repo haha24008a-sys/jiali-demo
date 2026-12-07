@@ -493,3 +493,108 @@ img{transition:opacity .5s}
 @media (min-width:901px){.cup-anchor.narrow{display:none}}
 @media (max-width:1180px){.cup-anchor.side{width:100px;height:150px}}
 @media (max-width:900px){.cup-anchor.side{display:none}}
+
+
+/* =========================================================
+   CLASSIC + MODERN THEME (client request 2026-12-08)
+   Ivory paper, espresso ink, one clay accent. Cormorant Garamond
+   for display, Manrope for text. Hairlines instead of heavy
+   shadows, small radii, uppercase tracked labels instead of handwriting.
+   This layer overrides the playful styles above.
+   ========================================================= */
+:root{
+  --espresso:#1c1511; --roast:#2a201a; --brown:#2a201a; --primary:#8a4b2a; --amber:#8a4b2a;
+  --honey:#c8a47e; --cream:#f7f3ec; --latte:#ece4d8; --foam:#fffdf9; --ink:#1c1511; --muted:#685d55;
+  --line:#e2d9cc;
+  --serif:"Cormorant Garamond",Georgia,serif; --sans:"Manrope",system-ui,sans-serif; --hand:"Manrope",system-ui,sans-serif;
+}
+body{font-size:16.5px;letter-spacing:.005em}
+body::after{display:none} /* no grain */
+h1,h2,h3{font-weight:500;letter-spacing:-.015em;line-height:1.05}
+.sec h2,.teaser h2{font-size:clamp(2.4rem,5vw,4.2rem);font-weight:400}
+.sec h2 em,.teaser h2 em,#home h1 em{font-weight:400}
+
+/* labels that used the handwriting font become quiet uppercase eyebrows */
+.kicker,.note,.pnote,.card .no,.tag,.cuplabel,.scrollcue,.polar figcaption,.ld p{
+  font-family:var(--sans)!important;font-weight:700;font-size:.74rem!important;letter-spacing:.22em;text-transform:uppercase;line-height:1.4}
+.kicker{display:inline-flex;align-items:center;gap:12px;color:var(--primary)}
+.kicker::before{content:"";width:28px;height:1px;background:currentColor}
+.note,.pnote{color:var(--muted)}
+.hours tr.today td:first-child::after{font-family:var(--sans);font-size:.7rem;letter-spacing:.18em;text-transform:uppercase}
+.pagewash span{font-family:var(--serif);font-style:italic}
+
+/* loader: calm, ivory on espresso */
+#loader{background:var(--espresso)}
+.ld p{color:#cdbca6}
+
+/* header: thin, tracked */
+header.solid{background:rgba(247,243,236,.94);box-shadow:0 1px 0 var(--line)}
+header nav a{font-size:.8rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase}
+header nav li{animation:none}
+
+/* hero: flat espresso, no glow blob */
+#home{background:var(--espresso)}
+#home::before{display:none}
+#home h1{font-size:clamp(3rem,7vw,6.2rem);font-weight:400;line-height:.98}
+#home h1 em{color:var(--honey)}
+.eyebrow{font-size:.74rem;letter-spacing:.24em;color:var(--honey)}
+.lede{color:#d9ccbb;font-size:1.08rem}
+.status{border-radius:2px;background:none;border-color:rgba(247,243,236,.22);font-size:.78rem;letter-spacing:.14em;text-transform:uppercase}
+.polar{padding:8px;border-radius:2px;box-shadow:0 24px 50px -24px rgba(0,0,0,.7);rotate:0deg!important}
+.polar figcaption{display:none}
+.scrollcue{color:#b9a891}
+
+/* buttons: squared, tracked, no bounce or shimmer */
+.btn{border-radius:2px;min-height:52px;padding:0 28px;font-size:.78rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase}
+.btn.main{background:var(--honey);color:var(--espresso);box-shadow:none}
+.btn.main:hover{background:#d6b692;box-shadow:none}
+.btn.main::after,.btn::before,.pill::before,.fab::before{display:none}
+.btn,.pill,.add,.fab,.tabs button{transition:background .25s,color .25s,border-color .25s,transform .2s ease}
+.btn:hover,.add.wide:hover{transform:none;box-shadow:none}
+.btn.ghost{border:1px solid rgba(247,243,236,.35)}
+.btn.ghosty{border-radius:2px;border-width:1px;font:700 .78rem var(--sans);letter-spacing:.18em;text-transform:uppercase}
+.btn.sm{font-size:.74rem}
+.pill{border-radius:2px!important;letter-spacing:.16em}
+.fab{border-radius:2px}
+#home .ctas .btn.main,#cart .btn.main,.again .btn.main{background:var(--espresso);color:var(--cream)}
+#home .ctas .btn.main{background:var(--honey);color:var(--espresso)}
+#cart .btn.main:hover,.again .btn.main:hover{background:#3a2d25}
+.again .btn{font:700 .78rem var(--sans);letter-spacing:.18em;text-transform:uppercase}
+
+/* marquee: one quiet hairline strip instead of the wavy ribbon */
+.marquee{background:var(--cream);color:var(--ink);border-block:1px solid var(--line);padding:16px 0}
+.track{font-size:1.35rem;font-weight:500}
+.track span::after{content:"·";color:var(--primary)}
+
+/* cards and panels: hairline borders, small radii, no tilt or bounce */
+.card,.mc,.step,.dcard,.menu-photo,.empty,.sent,.rcpt,.pay,.co input,.co select,.co textarea{border-radius:4px!important}
+.card:hover,.mc:hover{transform:none!important}
+.tilting{transform:none!important}
+.mc:hover img,.card:hover img,.step:hover img{transform:scale(1.03)}
+.mc{border-color:var(--line)}
+.step{box-shadow:none;border:1px solid var(--line)}
+.teaser-cups img{border-radius:2px;border-width:6px;rotate:0deg!important;translate:0 0!important}
+.burst,.floaters{display:none!important}
+.tabs button{border-radius:2px!important;font-size:.76rem;letter-spacing:.16em;text-transform:uppercase}
+.sent{background:#eef0e6}
+.empty{border-style:solid;border-color:var(--line)}
+
+/* footer */
+footer{background:var(--espresso);color:#a99a88;font-size:.86rem;letter-spacing:.02em}
+.mosaic figure,.facts div,.paper,.deal,.shot,.map,.lines li,.tabs,.wrap .tabs{border-radius:4px!important}
+.paper{box-shadow:none;border:1px solid var(--line)}
+.paper::before{display:none}
+.facts div,.lines li{border-color:var(--line)}
+.menu-photo{border-radius:4px!important;box-shadow:none}
+.opts,.rcpt .sum{border-top-style:solid!important;border-top-color:var(--line)!important}
+body .step{box-shadow:none;border:1px solid var(--line)}
+body .mc{border-color:var(--line)}
+.card{border-radius:4px}
+.add.wide{border-radius:2px;font-size:.74rem;letter-spacing:.16em;text-transform:uppercase}
+.add{border-width:1px}
+.add.added,.btn.added{animation:none}
+.sprog{height:2px;background:var(--primary)!important}
+.teaser{background:#55623f}
+.teaser .kicker{color:#dfe3cf}
+.teaser h2 em{color:#eadfc4}
+.fab{box-shadow:0 0 0 1px rgba(247,243,236,.28),0 10px 30px -10px rgba(0,0,0,.5)}
