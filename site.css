@@ -611,3 +611,22 @@ body .mc{border-color:var(--line)}
 .sr{position:absolute;left:0;top:0;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .tabs .tab-signature{position:relative}
 @media (prefers-reduced-motion:reduce){.tab-signature[aria-selected=true] .sig text{animation:none}}
+
+/* menu: each drink type gets its own colour and line-drawn tools that draw themselves in */
+#menu{overflow:hidden;transition:background-color .7s ease;background:#efe4d6}
+#menu[data-cat=signature]{background:#f4e2d4}
+#menu[data-cat=matcha]{background:#e6ecd7}
+#menu[data-cat=tea]{background:#f3e7cf}
+#menu>.wrap{position:relative;z-index:1}
+.mscene{position:absolute;inset:0;pointer-events:none;z-index:0}
+.sc i{position:absolute;width:var(--s);height:var(--s);opacity:0;transform:translateY(24px) rotate(calc(var(--r) - 10deg)) scale(.9);
+  transition:opacity .35s ease,transform .5s ease}
+.sc svg{width:100%;height:100%;overflow:visible;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.sc svg *{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .1s}
+.sc-coffee{color:#5a3a26}.sc-signature{color:#8a4b2a}.sc-matcha{color:#4f6a2e}.sc-tea{color:#8a5a1f}
+#menu[data-cat=coffee] .sc-coffee i,#menu[data-cat=signature] .sc-signature i,#menu[data-cat=matcha] .sc-matcha i,#menu[data-cat=tea] .sc-tea i{
+  opacity:.32;transform:rotate(var(--r));transition:opacity .6s ease var(--d),transform .9s cubic-bezier(.22,1,.36,1) var(--d)}
+#menu[data-cat=coffee] .sc-coffee svg *,#menu[data-cat=signature] .sc-signature svg *,#menu[data-cat=matcha] .sc-matcha svg *,#menu[data-cat=tea] .sc-tea svg *{
+  stroke-dashoffset:0;transition:stroke-dashoffset 1.4s ease var(--d)}
+@media (max-width:760px){.sc i{--s:64px!important}.sc i:nth-child(n+5){display:none}}
+@media (prefers-reduced-motion:reduce){.sc i,.sc svg *{transition:opacity .3s!important;transform:rotate(var(--r))!important;stroke-dashoffset:0!important}}

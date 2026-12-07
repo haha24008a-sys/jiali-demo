@@ -94,11 +94,12 @@
     panels.addEventListener('mouseover', e => { const r = e.target.closest('.item'); r && show(r.dataset.id); });
     panels.addEventListener('focusin', e => { const r = e.target.closest('.item'); r && show(r.dataset.id); });
     const tb = [...tabs.children];
-    const pick = t => { tb.forEach(x => { const on = x === t; x.setAttribute('aria-selected', on); x.tabIndex = on ? 0 : -1;
+    const pick = t => { window.JL_SCENE && JL_SCENE(t.id.slice(2)); tb.forEach(x => { const on = x === t; x.setAttribute('aria-selected', on); x.tabIndex = on ? 0 : -1;
       document.getElementById(x.getAttribute('aria-controls')).classList.toggle('on', on); });
       show(document.querySelector(`#${t.getAttribute('aria-controls')} .item`).dataset.id); };
     tb.forEach((t, i) => { t.onclick = () => pick(t);
       t.onkeydown = e => { const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (d) { const n = tb[(i + d + tb.length) % tb.length]; pick(n); n.focus(); } }; });
+    window.JL_SCENE && JL_SCENE('coffee');
     show('latte');
   }
 
