@@ -16,7 +16,7 @@
     straw:   { label: 'strawberry matcha',iced: true, base: [.24, '#d9465f'], milk: [.55, '#f6f1e2'], top: [.82, '#7da24a'] },
     dirty:   { label: 'dirty matcha',     iced: true, milk: [.45, '#f1ede0'], top: [.72, '#7da24a'], cap: [.86, '#6b3c1e'] },
   };
-  const MAP = { home: 'espresso', story: 'espresso', signatures: 'latte', menu: 'creamy', 'matcha-bar': 'matcha', gallery: 'mocha', visit: 'usual',
+  const MAP = { home: 'latte', story: 'espresso', signatures: 'latte', menu: 'creamy', 'matcha-bar': 'matcha', gallery: 'mocha', visit: 'usual',
                 mhero: 'matcha', ritual: 'whisked', mmenu: 'straw', mdeals: 'dirty' };
 
   document.body.insertAdjacentHTML('beforeend', `
@@ -26,6 +26,7 @@
         <defs><clipPath id="cupClip"><path d="M17 30 L83 30 L76 140 Q75.5 144 71 144 L29 144 Q24.5 144 24 140 Z"/></clipPath>
           <filter id="cupBlend"><feGaussianBlur stdDeviation="1.6"/></filter></defs>
         <g class="steamc"><path d="M40 22c-6-8 6-12 0-20"/><path d="M58 22c-6-8 6-12 0-20"/></g>
+        <path d="M17 30 L83 30 L76 140 Q75.5 144 71 144 L29 144 Q24.5 144 24 140 Z" fill="#f7efe2" opacity=".82"/>
         <line class="straw" x1="62" y1="-6" x2="52" y2="120"/>
         <g clip-path="url(#cupClip)"><g filter="url(#cupBlend)">
           <rect class="lv" data-l="cap"  x="0" y="30" width="100" height="114"/>
@@ -36,7 +37,7 @@
           <g class="ice"><rect x="30" y="44" width="16" height="15" rx="4" transform="rotate(-12 38 51)"/><rect x="52" y="50" width="15" height="14" rx="4" transform="rotate(14 59 57)"/><rect x="38" y="64" width="14" height="13" rx="4" transform="rotate(6 45 70)"/></g>
           <rect x="24" y="30" width="7" height="114" fill="rgba(255,255,255,.35)"/>
         </g>
-        <path d="M17 30 L83 30 L76 140 Q75.5 144 71 144 L29 144 Q24.5 144 24 140 Z" fill="rgba(255,255,255,.12)" stroke="rgba(255,255,255,.9)" stroke-width="2.5"/>
+        <path d="M17 30 L83 30 L76 140 Q75.5 144 71 144 L29 144 Q24.5 144 24 140 Z" fill="rgba(255,255,255,.12)" stroke="#fffaf1" stroke-width="2.5"/>
         <rect x="12" y="24" width="76" height="8" rx="4" fill="rgba(255,255,255,.55)" stroke="rgba(255,255,255,.95)" stroke-width="2"/>
         <g transform="translate(50 92)" fill="#3b2416"><ellipse cy="-7" rx="3.4" ry="5"/><ellipse cy="7" rx="3.4" ry="5"/><ellipse cx="-7" rx="5" ry="3.4"/><ellipse cx="7" rx="5" ry="3.4"/></g>
         <text x="50" y="112" text-anchor="middle" font-size="7" font-weight="700" letter-spacing="1.2" fill="#3b2416" font-family="Fraunces,serif">JIA LI</text>
