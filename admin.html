@@ -127,6 +127,14 @@ dialog::backdrop{background:rgba(30,18,12,.5)}
 .danger:hover{background:var(--refunded-bg)}
 .toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,30px);background:var(--espresso);color:#fdf6e9;padding:12px 18px;border-radius:999px;font-weight:700;opacity:0;transition:.3s var(--ease);z-index:50}
 .toast.on{opacity:1;transform:translate(-50%,0)}
+/* sign-in */
+.gate{min-height:calc(100vh - 70px);display:grid;place-items:center;padding:24px}
+.gate form{width:min(400px,100%);display:grid;gap:6px;padding:28px}
+.gate label{font-weight:800;margin-top:8px}
+.gate input{min-height:46px;border:1px solid var(--line);border-radius:12px;padding:0 14px;font:inherit;background:#fff}
+.gate .err{color:var(--refunded);font-weight:700;min-height:1.4em;margin:6px 0 0}
+.gate .go{margin-top:6px}
+.go:disabled{opacity:.6}
 @media (max-width:1000px){.stats{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}.board{grid-template-columns:1fr}}
 @media (max-width:560px){.search{margin-left:0;min-width:0;width:100%}.stat strong{font-size:1.4rem}main{padding:18px 14px 50px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -137,19 +145,31 @@ dialog::backdrop{background:rgba(30,18,12,.5)}
   <div class="in">
     <a class="brand" href="admin.html#dashboard"><svg width="28" height="28" viewBox="0 0 40 40" aria-hidden="true"><g fill="#e0a458"><ellipse cx="20" cy="11" rx="5" ry="8"/><ellipse cx="20" cy="29" rx="5" ry="8"/><ellipse cx="11" cy="20" rx="8" ry="5"/><ellipse cx="29" cy="20" rx="8" ry="5"/></g></svg>
       <span>Jia Li Orders<small>staff dashboard</small></span></a>
-    <span class="live" title="New website orders appear here without refreshing"><i></i>Live</span>
-    <span class="demo">Demo data</span>
-    <button class="tbtn" id="reset" type="button">Reset demo</button>
+    <span class="live" data-app hidden title="New website orders appear here without refreshing"><i></i>Live</span>
+    <button class="tbtn" id="logout" type="button" data-app hidden>Sign out</button>
     <a class="tbtn" href="index.html" target="_blank" rel="noopener">Open shop ↗</a>
   </div>
-  <nav class="tabs" aria-label="Sections">
+  <nav class="tabs" aria-label="Sections" data-app hidden>
     <a href="#dashboard" data-view="dashboard">Dashboard</a>
     <a href="#orders" data-view="orders">Orders <b id="nOrders">0</b></a>
     <a href="#queue" data-view="queue">Drink queue <b id="nQueue">0</b></a>
   </nav>
 </header>
 
-<main>
+<section class="gate" id="gate" hidden>
+  <form class="card" id="login">
+    <h1>Staff sign-in</h1>
+    <p class="sub">For Jia Li staff only. Orders from the website show up here.</p>
+    <label for="email">Email</label>
+    <input id="email" type="email" autocomplete="username" required>
+    <label for="pw">Password</label>
+    <input id="pw" type="password" autocomplete="current-password" required>
+    <p class="err" id="loginErr" role="alert"></p>
+    <button class="go" type="submit">Sign in</button>
+  </form>
+</section>
+
+<main data-app hidden>
   <section id="v-dashboard" data-v>
     <h1>Today at the counter</h1>
     <p class="sub" id="today"></p>
@@ -193,6 +213,8 @@ dialog::backdrop{background:rgba(30,18,12,.5)}
 <dialog id="dlg" aria-labelledby="dlgT"><div class="dl" id="dlgIn"></div></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="db.js"></script>
 <script src="menu.js"></script>
 <script src="admin.js"></script>
 </body>

@@ -163,17 +163,20 @@
     $('sentLink').href = url; window.open(url, '_blank', 'noopener');
     $('co').hidden = true; $('sent').hidden = false;
   });
-  // also log the order for the staff dashboard (admin.html) in this browser
-  // shortcut: same-browser localStorage only, a real shop needs a shared database for this
+  // also save the order to Supabase for the staff dashboard (admin.html). WhatsApp stays the confirmation,
+  // so if this save fails the order still reaches Jia Li; we only log it.
   const logOrder = (name, total) => {
-    let list; try { list = JSON.parse(localStorage.getItem('jiali-orders')) || []; } catch { list = []; }
-    const [day, min] = ($('coTime').value || '').split('|'), sg = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Singapore' }));
-    const n = Math.max(1040, ...list.map(o => +String(o.id).slice(3) || 0)) + 1;
-    list.push({ id: 'JL-' + n, name, total, status: 'pending', src: 'web', note: $('coNote').value.trim(),
-      day: day || sg.toLocaleDateString('en-CA'), pickup: min ? +min : null, created: sg.getHours() * 60 + sg.getMinutes(),
+    const db = window.JL_DB; if (!db) return;
+    const [day, min] = ($('coTime').value || '').split('|');
+    const row = { name: name.slice(0, 60), total: Math.round(total * 100) / 100, note: $('coNote').value.trim().slice(0, 300) || null,
+      day: day || new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Singapore' }), pickup: min ? +min : null,
       items: cart.map(l => { const d = desc(l).split(', ').filter(Boolean), m = byId[l.id];
-        return { id: l.id, qty: l.qty, price: unit(l), temp: m.hot !== undefined && m.iced !== undefined ? l.temp : '', opts: d.filter(x => x !== l.temp) }; }) });
-    localStorage.setItem('jiali-orders', JSON.stringify(list));
+        return { id: l.id, qty: l.qty, price: unit(l), temp: m.hot !== undefined && m.iced !== undefined ? l.temp : '', opts: d.filter(x => x !== l.temp) }; }) };
+    fetch(`${db.url}/rest/v1/orders`, { method: 'POST', keepalive: true,
+      headers: { apikey: db.key, Authorization: `Bearer ${db.key}`, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+      body: JSON.stringify(row) })
+      .then(r => { if (!r.ok) r.text().then(t => console.warn('Order not saved to dashboard:', r.status, t)); })
+      .catch(err => console.warn('Order not saved to dashboard:', err));
   };
   $('clear').onclick = () => { cart = []; $('sent').hidden = true; $('coNote').value = ''; render(); };
 

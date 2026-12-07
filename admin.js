@@ -1,10 +1,8 @@
-// Staff dashboard prototype: today's pickup orders, the orders table and the barista drink queue.
-// Orders live in localStorage ('jiali-orders'): demo orders are seeded once, and real checkouts on the
-// website (order.js) are added to the same list, so they appear here live (storage event) in another tab.
-// shortcut: localStorage only works on the same browser/device; a real version needs a shared database (e.g. Supabase) + staff login.
+// Staff dashboard: today's pickup orders, the orders table and the barista drink queue.
+// Orders live in Supabase (table 'orders', see supabase.sql). The website adds them; staff sign in here to see and move them,
+// and new orders arrive live over Supabase Realtime.
 (() => {
   const { byId, esc } = window.JL_MENU;
-  const KEY = 'jiali-orders';
   const FLOW = ['pending', 'preparing', 'ready', 'completed'];
   const LABEL = { pending: 'Pending', preparing: 'Preparing', ready: 'Ready', completed: 'Completed', refunded: 'Refunded' };
   const ICON = {
@@ -18,44 +16,32 @@
   const money = n => '$' + n.toFixed(2);
   const fmt = m => { const h = Math.floor(m / 60), mm = m % 60; return `${(h % 12) || 12}:${String(mm).padStart(2, '0')}${h >= 12 ? 'pm' : 'am'}`; };
   const sgDay = (d = new Date()) => d.toLocaleDateString('en-CA', { timeZone: 'Asia/Singapore' });
-  const sgNow = () => { const s = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Singapore' })); return s.getHours() * 60 + s.getMinutes(); };
   // same opening hours as order.js; index = getDay(); Saturday not listed by the shop
   const HOURS = [[540, 1050], [1140, 1320], [1140, 1320], [1140, 1320], [1140, 1320], [1140, 1320], null];
   const $ = id => document.getElementById(id);
 
-  // ---------- store ----------
-  const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || null; } catch { return null; } };
-  const save = list => localStorage.setItem(KEY, JSON.stringify(list));
+  // ---------- store (Supabase) ----------
+  const sb = window.supabase.createClient(window.JL_DB.url, window.JL_DB.key);
   const itemLine = it => { const m = byId[it.id]; return `${it.qty}× ${m ? m.name : it.id}`; };
   const itemOpts = it => [it.temp, ...(it.opts || [])].filter(Boolean).join(', ');
-
-  // demo orders spread over today's opening hours (evening slots on closed days, so the demo never looks empty)
-  const seed = () => {
-    const day = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Singapore' })).getDay();
-    const [open, close] = HOURS[day] || [1140, 1320];
-    let r = 7; const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647; // fixed seed: same demo every reset
-    const NAMES = ['Mei Ling', 'Arif', 'Priya', 'Jun Wei', 'Sarah', 'Hafiz', 'Nurul', 'Daniel', 'Grace', 'Kumar', 'Siti', 'Ethan', 'Aisyah', 'Wei Jie'];
-    const PICK = ['latte', 'magic', 'mocha', 'matcha', 'creamy', 'dirty', 'americano', 'aerococo', 'chocolate', 'strawberry', 'cappuccino', 'autumn'].filter(id => byId[id]);
-    const STAT = ['completed', 'completed', 'completed', 'refunded', 'completed', 'ready', 'ready', 'preparing', 'preparing', 'pending', 'pending', 'pending', 'pending', 'pending'];
-    const span = close - open - 15;
-    return NAMES.map((name, i) => {
-      const n = 1 + Math.floor(rnd() * 2.2), items = [];
-      for (let k = 0; k < n; k++) {
-        const m = byId[PICK[Math.floor(rnd() * PICK.length)]], temp = m.iced !== undefined && (m.hot === undefined || rnd() < .75) ? 'iced' : 'hot';
-        const oat = m.oat && rnd() < .3, price = m[temp] + (oat ? .5 : 0);
-        items.push({ id: m.id, qty: rnd() < .15 ? 2 : 1, temp: m.hot !== undefined && m.iced !== undefined ? temp : '', opts: oat ? ['oat milk'] : [], price });
-      }
-      const pickup = open + Math.round((span * (i + rnd() * .6)) / NAMES.length / 15) * 15;
-      return { id: 'JL-' + (1041 + i), name, items, total: items.reduce((s, it) => s + it.price * it.qty, 0), status: STAT[i],
-        day: sgDay(), pickup, created: Math.max(0, pickup - 25 - Math.floor(rnd() * 90)), note: i === 6 ? 'Less ice please' : i === 11 ? 'Will be 5 mins late' : '', src: 'demo' };
-    });
+  const fromRow = r => { const c = new Date(new Date(r.created_at).toLocaleString('en-US', { timeZone: 'Asia/Singapore' }));
+    return { id: r.code, db: r.id, name: r.name, items: r.items || [], total: +r.total, status: r.status, day: r.day, pickup: r.pickup,
+      note: r.note || '', created: c.getHours() * 60 + c.getMinutes(), at: Date.parse(r.created_at), src: 'web' }; };
+  let orders = [];
+  const loadAll = async () => {
+    const since = sgDay(new Date(Date.now() - 7 * 864e5)); // last week + upcoming
+    const { data, error } = await sb.from('orders').select('*').gte('day', since).order('created_at', { ascending: false }).limit(500);
+    if (error) return toast('Could not load orders: ' + error.message);
+    orders = data.map(fromRow); render();
   };
-  let orders = load() || seed();
-  orders.forEach(o => { if (o.src === 'demo') o.day = sgDay(); }); // demo orders always show as today's
-  save(orders);
 
   const today = () => orders.filter(o => o.day === sgDay());
-  const update = (id, status) => { const o = orders.find(x => x.id === id); if (!o) return; o.status = status; save(orders); render(); };
+  const update = async (id, status) => {
+    const o = orders.find(x => x.id === id); if (!o) return; const was = o.status;
+    o.status = status; render();
+    const { error } = await sb.from('orders').update({ status }).eq('id', o.db);
+    if (error) { o.status = was; render(); toast('Not saved, check your connection: ' + error.message); }
+  };
 
   // ---------- views ----------
   let view = 'dashboard', filter = 'all', q = '', fresh = new Set();
@@ -74,7 +60,7 @@
   };
 
   const dashboard = () => {
-    const t = today(), live = t.filter(o => o.status !== 'refunded'), now = sgNow();
+    const t = today(), live = t.filter(o => o.status !== 'refunded');
     $('today').textContent = new Date().toLocaleDateString('en-SG', { timeZone: 'Asia/Singapore', weekday: 'long', day: 'numeric', month: 'long' }) + ' · pickup orders from the website';
     const tiles = [['orders', 'Total orders', t.length], ['pending', 'Waiting to start', t.filter(o => o.status === 'pending').length],
       ['pickup', 'Pickups still to come', t.filter(o => ['pending', 'preparing', 'ready'].includes(o.status)).length],
@@ -90,7 +76,6 @@
     const up = t.filter(o => ['pending', 'preparing', 'ready'].includes(o.status)).sort((a, b) => a.pickup - b.pickup).slice(0, 6);
     $('next').innerHTML = up.length ? up.map(o => `<li><span class="t">${fmt(o.pickup)}</span><span class="who"><b>${esc(o.name)}</b><small>${o.items.map(itemLine).join(', ')}</small></span>${pill(o.status)}</li>`).join('')
       : '<li class="empty">Nothing waiting. Time for a coffee yourself.</li>';
-    void now;
   };
 
   // pickups per 30-minute slot: single series, so one brand colour, no legend; hover tooltip + a hidden table for screen readers
@@ -126,9 +111,9 @@
     const ql = q.toLowerCase();
     const list = orders.filter(o => (filter === 'all' || o.status === filter) &&
       (!ql || [o.id, o.name, ...o.items.map(itemLine)].join(' ').toLowerCase().includes(ql)))
-      .sort((a, b) => (b.day + String(b.created).padStart(4, '0')).localeCompare(a.day + String(a.created).padStart(4, '0')));
+      .sort((a, b) => b.at - a.at);
     $('rows').innerHTML = list.length ? list.map(o => `<tr tabindex="0" data-o="${o.id}" class="${fresh.has(o.id) ? 'new' : ''}">
-      <td class="num">${o.id}</td><td>${esc(o.name)}${o.src === 'web' ? ' <span class="pill s-ready" title="Placed on the website">web</span>' : ''}</td>
+      <td class="num">${o.id}</td><td>${esc(o.name)}</td>
       <td><span class="items">${o.items.map(itemLine).join(', ')}</span></td><td class="num">${money(o.total)}</td><td>${pill(o.status)}</td>
       <td>${fmt(o.created)}</td><td class="num">${o.pickup == null ? 'TBC' : fmt(o.pickup)}${o.day !== sgDay() ? ` <small>${o.day.slice(5)}</small>` : ''}</td></tr>`).join('')
       : '<tr><td colspan="7" class="empty">No orders match.</td></tr>';
@@ -177,7 +162,7 @@
     if (adv) { const o = orders.find(x => x.id === adv.dataset.adv), s = FLOW[FLOW.indexOf(o.status) + 1];
       update(o.id, s); toast(`${o.name}: ${LABEL[s].toLowerCase()}`); if (dlg.open) details(o.id); return; }
     if (ref) { const o = orders.find(x => x.id === ref.dataset.refund);
-      if (confirm(`Refund ${money(o.total)} to ${o.name}? (Demo: no real payment is refunded.)`)) { update(o.id, 'refunded'); toast(`Refunded ${o.name}`); details(o.id); } return; }
+      if (confirm(`Refund ${money(o.total)} to ${o.name}? (This only marks it refunded. Pay the money back yourself, e.g. by PayNow.)`)) { update(o.id, 'refunded'); toast(`Refunded ${o.name}`); details(o.id); } return; }
     if (e.target.closest('[data-close]')) return dlg.close();
     if (f) { filter = f.dataset.f; return table(); }
     const row = e.target.closest('[data-o]'); if (row) details(row.dataset.o);
@@ -185,22 +170,36 @@
   $('rows').addEventListener('keydown', e => { const row = e.target.closest('tr[data-o]'); if (row && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); details(row.dataset.o); } });
   dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
   $('q').addEventListener('input', e => { q = e.target.value; table(); });
-  $('reset').onclick = () => { if (!confirm('Reset to the demo orders? Website test orders will be cleared.')) return; orders = seed(); save(orders); render(); toast('Demo reset'); };
 
   let tt; const toast = msg => { const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 2600); };
 
-  // live: a checkout in another tab writes to localStorage, which fires 'storage' here
-  addEventListener('storage', e => {
-    if (e.key !== KEY) return;
-    const before = new Set(orders.map(o => o.id)); orders = load() || [];
-    const added = orders.filter(o => !before.has(o.id));
-    added.forEach(o => { fresh.add(o.id); toast(`New order from ${o.name} · ${money(o.total)}`); });
-    render(); setTimeout(() => { added.forEach(o => fresh.delete(o.id)); }, 3000);
+  // live: Supabase Realtime pushes inserts/updates from the website and other staff devices
+  const live = () => sb.channel('orders').on('postgres_changes', { event: '*', schema: 'public', table: 'orders' }, ({ eventType, new: r }) => {
+    if (!r || !r.id) return; const o = fromRow(r), i = orders.findIndex(x => x.db === r.id);
+    if (i >= 0) orders[i] = o; else { orders.unshift(o); fresh.add(o.id); setTimeout(() => fresh.delete(o.id), 3000); }
+    if (eventType === 'INSERT') toast(`New order from ${o.name} · ${money(o.total)}`);
+    render();
+  }).subscribe();
+
+  // ---------- staff sign-in ----------
+  const gate = $('gate'), app = document.querySelectorAll('[data-app]');
+  let started = false;
+  const show = signedIn => {
+    gate.hidden = signedIn; app.forEach(x => x.hidden = !signedIn);
+    if (signedIn && !started) { started = true; loadAll(); live(); route(); }
+  };
+  $('login').addEventListener('submit', async e => {
+    e.preventDefault(); const btn = e.submitter; btn.disabled = true; $('loginErr').textContent = '';
+    const { error } = await sb.auth.signInWithPassword({ email: $('email').value.trim(), password: $('pw').value });
+    btn.disabled = false;
+    if (error) { $('loginErr').textContent = 'That email or password is not right.'; return $('pw').focus(); }
+    $('pw').value = ''; show(true);
   });
+  $('logout').onclick = async () => { await sb.auth.signOut(); location.reload(); };
+  sb.auth.getSession().then(({ data }) => show(!!data.session));
   addEventListener('hashchange', route);
   setInterval(() => view === 'dashboard' && dashboard(), 60000);
 
-  // self-check: seeded totals match their items
-  console.assert(seed().every(o => Math.abs(o.total - o.items.reduce((s, it) => s + it.price * it.qty, 0)) < 1e-9), 'seed totals off');
-  route();
+  // self-check: a database row maps to the dashboard shape
+  console.assert(fromRow({ id: 5, code: 'JL-1005', name: 'A', items: [], total: '6.50', status: 'pending', day: '2026-01-01', pickup: 1140, created_at: '2026-01-01T11:00:00Z' }).total === 6.5, 'fromRow total');
 })();
