@@ -62,7 +62,8 @@
     for (let i = 0; i < 8; i++) {
       const d = (sg.getDay() + i) % 7, h = HOURS[d]; if (!h) continue;
       const start = Math.max(h[0], i === 0 ? Math.ceil((now + 15) / 15) * 15 : 0), out = [];
-      for (let m = start; m <= h[1] - 15; m += 15) out.push(`${i === 0 ? 'Today' : i === 1 ? 'Tomorrow' : DAYS[d]} ${fmt(m)}`);
+      const day = new Date(Date.now() + i * 864e5).toLocaleDateString('en-CA', { timeZone: 'Asia/Singapore' });
+      for (let m = start; m <= h[1] - 15; m += 15) out.push({ label: `${i === 0 ? 'Today' : i === 1 ? 'Tomorrow' : DAYS[d]} ${fmt(m)}`, v: `${day}|${m}` });
       if (out.length) return out;
     }
     return [];
@@ -98,7 +99,7 @@
     $('tot').innerHTML = n ? `<span>Total</span><b>${money(shownTot)}</b>` : '';
     if (n && fx) fx.tick($('tot').querySelector('b'), shownTot, total, money); else if (n) $('tot').querySelector('b').textContent = money(total);
     shownN = n; shownTot = total;
-    const ts = slots(); $('coTime').innerHTML = ts.length ? ts.map(t => `<option>${t}</option>`).join('') : '<option>Next opening (we will confirm)</option>';
+    const ts = slots(); $('coTime').innerHTML = ts.length ? ts.map(t => `<option value="${t.v}">${t.label}</option>`).join('') : '<option value="">Next opening (we will confirm)</option>';
     save();
   };
 
@@ -155,12 +156,25 @@
     const total = cart.reduce((s, l) => s + unit(l) * l.qty, 0);
     const msg = ['Hi Jia Li! I would like to order for pickup:', '',
       ...cart.map(l => { const d = desc(l); return `${l.qty}x ${byId[l.id].name}${d ? ` (${d})` : ''} ${money(unit(l) * l.qty)}`; }), '',
-      `Total: ${money(total)}`, `Name: ${name}`, `Pickup: ${$('coTime').value}`,
+      `Total: ${money(total)}`, `Name: ${name}`, `Pickup: ${$('coTime').selectedOptions[0].textContent}`,
       ...($('coNote').value.trim() ? [`Notes: ${$('coNote').value.trim()}`] : [])].join('\n');
     const url = `https://wa.me/${WA}?text=${encodeURIComponent(msg)}`;
+    logOrder(name, total);
     $('sentLink').href = url; window.open(url, '_blank', 'noopener');
     $('co').hidden = true; $('sent').hidden = false;
   });
+  // also log the order for the staff dashboard (admin.html) in this browser
+  // shortcut: same-browser localStorage only, a real shop needs a shared database for this
+  const logOrder = (name, total) => {
+    let list; try { list = JSON.parse(localStorage.getItem('jiali-orders')) || []; } catch { list = []; }
+    const [day, min] = ($('coTime').value || '').split('|'), sg = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Singapore' }));
+    const n = Math.max(1040, ...list.map(o => +String(o.id).slice(3) || 0)) + 1;
+    list.push({ id: 'JL-' + n, name, total, status: 'pending', src: 'web', note: $('coNote').value.trim(),
+      day: day || sg.toLocaleDateString('en-CA'), pickup: min ? +min : null, created: sg.getHours() * 60 + sg.getMinutes(),
+      items: cart.map(l => { const d = desc(l).split(', ').filter(Boolean), m = byId[l.id];
+        return { id: l.id, qty: l.qty, price: unit(l), temp: m.hot !== undefined && m.iced !== undefined ? l.temp : '', opts: d.filter(x => x !== l.temp) }; }) });
+    localStorage.setItem('jiali-orders', JSON.stringify(list));
+  };
   $('clear').onclick = () => { cart = []; $('sent').hidden = true; $('coNote').value = ''; render(); };
 
   // self-check: every price used in the cart is a real number
