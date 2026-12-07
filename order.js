@@ -25,6 +25,13 @@
     if (l.sugar && l.sugar !== 'normal') bits.push(l.sugar);
     return bits.join(', '); };
 
+  // weekday-night deal: 10% off matcha drinks when pickup is Mon-Fri (weekday hours are 7-10pm only)
+  const sub = () => cart.reduce((s, l) => s + unit(l) * l.qty, 0);
+  const off = () => { const day = ($('coTime').value || '').split('|')[0]; if (!day) return 0;
+    const wd = new Date(day + 'T12:00').getDay(); if (wd < 1 || wd > 5) return 0;
+    return Math.round(cart.reduce((s, l) => s + (byId[l.id].cat === 'matcha' ? unit(l) * l.qty : 0), 0) * 10) / 100; };
+  const OFF_LABEL = 'Weekday matcha 10% off';
+
   // ---- UI ----
   document.body.insertAdjacentHTML('beforeend', `
   <button class="fab" id="fab" type="button" aria-haspopup="dialog" aria-controls="cart">
@@ -123,11 +130,13 @@
     fab.setAttribute('aria-label', `Open order, ${n} item${n === 1 ? '' : 's'}`);
     $('empty').hidden = n > 0 || !$('sent').hidden; $('co').hidden = n === 0 || !$('sent').hidden;
     lines.innerHTML = cart.map(lineHtml).join('');
-    const total = cart.reduce((s, l) => s + unit(l) * l.qty, 0);
-    $('tot').innerHTML = n ? `<span>Total</span><b>${money(shownTot)}</b>` : '';
+    const keep = $('coTime').value, ts = slots(); // rebuild pickup slots, keeping the customer's pick
+    $('coTime').innerHTML = ts.length ? ts.map(t => `<option value="${t.v}">${t.label}</option>`).join('') : '<option value="">Next opening (we will confirm)</option>';
+    if (ts.some(t => t.v === keep)) $('coTime').value = keep;
+    const d = off(), total = sub() - d;
+    $('tot').innerHTML = n ? `<span>Total</span><b>${money(shownTot)}</b>${d ? `<small class="deal-off">${OFF_LABEL}: −${money(d)}</small>` : ''}` : '';
     if (n && fx) fx.tick($('tot').querySelector('b'), shownTot, total, v => money(v === total ? v : Math.round(v * 10) / 10)) /* count in 10c steps */; else if (n) $('tot').querySelector('b').textContent = money(total);
     shownN = n; shownTot = total;
-    const ts = slots(); $('coTime').innerHTML = ts.length ? ts.map(t => `<option value="${t.v}">${t.label}</option>`).join('') : '<option value="">Next opening (we will confirm)</option>';
     $('repeat').hidden = n > 0 || !$('sent').hidden || !last;
     if (last) $('repeat').textContent = `Order again: ${last.cart.map(l => `${l.qty}x ${byId[l.id].name}`).join(', ')}`;
     save();
@@ -156,7 +165,8 @@
 
   document.addEventListener('click', e => {
     const a = e.target.closest('[data-add]'); if (a) { e.stopPropagation(); added(a); return add(a.dataset.add, a.dataset.temp); }
-    if (e.target.closest('[data-open-cart]')) { e.preventDefault(); open(); }
+    const oc = e.target.closest('[data-open-cart]');
+    if (oc && (cart.length || !oc.hash)) { e.preventDefault(); open(); } // empty cart + link: go to the menu instead
   });
   fab.onclick = open; $('cartX').onclick = close; scrim.onclick = close;
   document.addEventListener('keydown', e => {
@@ -178,15 +188,16 @@
     l[k] = e.target.type === 'checkbox' ? e.target.checked : e.target.value; render();
     const back = lines.querySelector(`[data-i="${e.target.dataset.i}"][data-k="${k}"]`); back && back.focus(); });
 
+  $('coTime').addEventListener('change', render);
   $('co').addEventListener('submit', e => {
     e.preventDefault();
     const name = $('coName').value.trim();
     $('coNameErr').textContent = name ? '' : 'Please add your name so we know whose drinks these are.';
     $('coName').setAttribute('aria-invalid', !name); if (!name) return $('coName').focus();
-    const total = cart.reduce((s, l) => s + unit(l) * l.qty, 0);
+    const d = off(), total = sub() - d;
     const msg = ['Hi Jia Li! I would like to order for pickup:', '',
       ...cart.map(l => { const d = desc(l); return `${l.qty}x ${byId[l.id].name}${d ? ` (${d})` : ''} ${money(unit(l) * l.qty)}`; }), '',
-      `Total: ${money(total)}`, `Name: ${name}`, `Pickup: ${$('coTime').selectedOptions[0].textContent}`,
+      ...(d ? [`${OFF_LABEL}: -${money(d)}`] : []), `Total: ${money(total)}`, `Name: ${name}`, `Pickup: ${$('coTime').selectedOptions[0].textContent}`,
       ...($('coNote').value.trim() ? [`Notes: ${$('coNote').value.trim()}`] : [])].join('\n');
     const url = `https://wa.me/${WA}?text=${encodeURIComponent(msg)}`;
     logOrder(name, total);
@@ -197,6 +208,7 @@
     $('sentT').textContent = `Thank you for ordering, ${name}!`;
     $('rcpt').innerHTML = cart.map(l => { const d = desc(l);
       return `<li><span>${l.qty}x ${esc(byId[l.id].name)}${d ? ` <small>${esc(d)}</small>` : ''}</span><span>${money(unit(l) * l.qty)}</span></li>`; }).join('')
+      + (d ? `<li><span>${OFF_LABEL}</span><span>−${money(d)}</span></li>` : '')
       + `<li class="sum"><span>Total</span><span>${money(total)}</span></li>`;
     $('sentTime').textContent = $('coTime').selectedOptions[0].textContent;
     payQr(total, name);

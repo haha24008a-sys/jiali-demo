@@ -598,3 +598,4 @@ body .mc{border-color:var(--line)}
 .teaser .kicker{color:#dfe3cf}
 .teaser h2 em{color:#eadfc4}
 .fab{box-shadow:0 0 0 1px rgba(247,243,236,.28),0 10px 30px -10px rgba(0,0,0,.5)}
+.tot .deal-off{color:var(--moss,#56683f);font-weight:700;font-size:.85rem}
