@@ -2,6 +2,8 @@
 (() => {
   const { byId, esc } = window.JL_MENU;
   const WA = '6588384738';
+  // PayNow receiver. shortcut: assumes her PayNow is on the WhatsApp number; confirm with Jia Li (or switch to her UEN, type 2) before real use.
+  const PAYNOW = { type: 0, id: '+6588384738', show: '8838 4738', name: 'Jia Li Coffee Roaster' };
   // index = getDay(), minutes from midnight; Saturday not listed by the shop
   const HOURS = [[540, 1050], [1140, 1320], [1140, 1320], [1140, 1320], [1140, 1320], [1140, 1320], null];
   const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -56,9 +58,17 @@
       <dl class="info">
         <dt>Pickup</dt><dd id="sentTime"></dd>
         <dt>Where</dt><dd>Blk 616 Choa Chu Kang St 62, #06-267 · <a href="https://www.google.com/maps/dir/?api=1&amp;destination=Blk+616+Choa+Chu+Kang+Street+62+Singapore+680616" target="_blank" rel="noopener">Directions</a></dd>
-        <dt>Payment</dt><dd>Pay when you collect. Nothing is charged online.</dd>
+        <dt>Payment</dt><dd>PayNow below, or pay when you collect.</dd>
         <dt>Confirm</dt><dd>Jia Li replies on WhatsApp to confirm your time. Need a change? Just reply to her there.</dd>
       </dl>
+      <div class="pay">
+        <h4>Pay now with PayNow</h4>
+        <img id="payQr" width="200" height="200" alt="">
+        <p>Scan with any bank app. The amount (<b id="payAmt"></b>) is filled in for you.</p>
+        <p id="paySaveP">Ordering on this phone? <a id="paySave" download="jiali-paynow.png">Save the QR</a>, then pick it from your bank app's scanner.</p>
+        <p>Or PayNow to <b>${PAYNOW.show}</b> (${PAYNOW.name}).</p>
+        <p class="fine">After paying, send Jia Li the screenshot on WhatsApp.</p>
+      </div>
       <p class="again-q"><b>Want to order again?</b></p>
       <div class="again"><button class="btn main" id="same" type="button">Order the same again</button>
         <button class="btn ghosty" id="clear" type="button">Start a new order</button></div>
@@ -189,6 +199,7 @@
       return `<li><span>${l.qty}x ${esc(byId[l.id].name)}${d ? ` <small>${esc(d)}</small>` : ''}</span><span>${money(unit(l) * l.qty)}</span></li>`; }).join('')
       + `<li class="sum"><span>Total</span><span>${money(total)}</span></li>`;
     $('sentTime').textContent = $('coTime').selectedOptions[0].textContent;
+    payQr(total, name);
     cart = []; $('coNote').value = ''; $('sent').hidden = false; render(); $('sentT').focus();
   });
   // also save the order to Supabase for the staff dashboard (admin.html). WhatsApp stays the confirmation,
@@ -210,6 +221,31 @@
   $('same').onclick = again; $('repeat').onclick = again;
   $('clear').onclick = () => { $('sent').hidden = true; render(); close(); toast('Pick your drinks from the menu'); };
   $('coName').value = localStorage.getItem('jiali-name') || '';
+
+  // ---- PayNow QR (SGQR / EMVCo payload with the amount locked in) ----
+  const crc16 = str => { let c = 0xffff; for (const ch of str) { c ^= ch.charCodeAt(0) << 8;
+    for (let i = 0; i < 8; i++) c = c & 0x8000 ? (c << 1 ^ 0x1021) & 0xffff : c << 1 & 0xffff; } return c.toString(16).toUpperCase().padStart(4, '0'); };
+  const f = (id, v) => id + String(v.length).padStart(2, '0') + v;
+  const paynow = (amount, ref) => { const p = f('00', '01') + f('01', '12')
+      + f('26', f('00', 'SG.PAYNOW') + f('01', String(PAYNOW.type)) + f('02', PAYNOW.id) + f('03', '0'))
+      + f('52', '0000') + f('53', '702') + f('54', amount.toFixed(2)) + f('58', 'SG')
+      + f('59', PAYNOW.name.slice(0, 25)) + f('60', 'Singapore') + f('62', f('01', ref)) + '6304';
+    return p + crc16(p); };
+  let qrLib;
+  const payQr = (amount, name) => {
+    const ref = ('JIALI ' + name.toUpperCase().replace(/[^A-Z0-9 ]/g, '')).trim().slice(0, 25);
+    $('payAmt').textContent = money(amount);
+    $('payQr').alt = `PayNow QR code: ${money(amount)} to ${PAYNOW.name}`;
+    qrLib = qrLib || new Promise((ok, no) => { const sc = document.createElement('script');
+      sc.src = 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js'; sc.onload = ok; sc.onerror = no; document.head.append(sc); });
+    qrLib.then(() => { const q = qrcode(0, 'M'); q.addData(paynow(amount, ref)); q.make();
+      const n = q.getModuleCount(), cv = document.createElement('canvas'), sz = 10, m = 4; // PNG so bank apps can read it from photos
+      cv.width = cv.height = (n + m * 2) * sz; const g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height); g.fillStyle = '#000';
+      for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) g.fillRect((c + m) * sz, (r + m) * sz, sz, sz);
+      $('payQr').src = $('paySave').href = cv.toDataURL('image/png'); $('payQr').hidden = $('paySaveP').hidden = false; })
+      .catch(() => { qrLib = null; $('payQr').hidden = $('paySaveP').hidden = true; }); // number + amount still shown
+  };
+  console.assert(crc16('123456789') === '29B1', 'PayNow CRC wrong');
 
   // self-check: every price used in the cart is a real number
   console.assert(Object.values(byId).every(m => [m.hot, m.iced].some(p => typeof p === 'number')), 'menu item without a price');
