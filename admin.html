@@ -67,7 +67,17 @@ h1{font:700 clamp(1.5rem,3vw,2rem) Fraunces,serif;margin:0 0 4px}
 .chart text.lab{fill:var(--ink)}
 .tip{position:absolute;pointer-events:none;background:var(--espresso);color:#fdf6e9;padding:6px 10px;border-radius:10px;font-size:.82rem;font-weight:700;white-space:nowrap;transform:translate(-50%,-110%);opacity:0;transition:opacity .12s}
 .tip.on{opacity:1}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.sech{font:700 1.25rem Fraunces,serif;margin:26px 0 12px}
+.stats.wk5{grid-template-columns:repeat(5,1fr)}
+.wkt strong{font-size:1.45rem}
+.wkt em{display:block;font-style:normal;font-size:.8rem;font-weight:700;color:var(--muted);margin-top:2px}
+.wkt em.up{color:#3f6212}.wkt em.down{color:#b91c1c}
+.grid3{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:16px}
+.hintx{color:var(--muted);font-size:.82rem;margin-top:8px}
+@media (max-width:1000px){.stats.wk5{grid-template-columns:repeat(2,1fr)}.grid3{grid-template-columns:1fr}}
+.wk{color:var(--muted);margin:-4px 0 10px}.wk b{color:var(--ink);font-size:1.2rem}
+.sbar .dn{font-weight:700;font-size:.9rem;min-width:0;overflow-wrap:anywhere}
+.sr{position:absolute;left:0;top:0;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .next li{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line)}
 .next li:last-child{border:0}
 .next ul{list-style:none;margin:0;padding:0}
@@ -183,6 +193,24 @@ dialog::backdrop{background:rgba(30,18,12,.5)}
         <h2>Order status</h2>
         <div id="sbars"></div>
       </div>
+    </div>
+    <div class="grid2" style="margin-top:16px">
+      <div class="card">
+        <h2>Sales, last 7 days</h2>
+        <p class="wk" id="wkSum"></p>
+        <div class="chart" id="salesChart"></div>
+      </div>
+      <div class="card">
+        <h2>Best sellers this week</h2>
+        <div id="topDrinks"></div>
+      </div>
+    </div>
+    <h2 class="sech">This week vs last week</h2>
+    <div class="stats wk5" id="wkStats"></div>
+    <div class="grid3">
+      <div class="card"><h2>Busiest hours this week</h2><div class="chart" id="hourChart"></div></div>
+      <div class="card"><h2>What sells</h2><div id="mix"></div></div>
+      <div class="card"><h2>Hot, iced and add-ons</h2><div id="addons"></div></div>
     </div>
     <div class="card next" style="margin-top:16px">
       <h2>Next up</h2>

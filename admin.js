@@ -29,7 +29,7 @@
       note: r.note || '', created: c.getHours() * 60 + c.getMinutes(), at: Date.parse(r.created_at), src: 'web' }; };
   let orders = [];
   const loadAll = async () => {
-    const since = sgDay(new Date(Date.now() - 7 * 864e5)); // last week + upcoming
+    const since = sgDay(new Date(Date.now() - 14 * 864e5)); // two weeks back (for week-on-week) + upcoming
     const { data, error } = await sb.from('orders').select('*').gte('day', since).order('created_at', { ascending: false }).limit(500);
     if (error) return toast('Could not load orders: ' + error.message);
     orders = data.map(fromRow); render();
@@ -71,38 +71,106 @@
     $('sbars').innerHTML = [...FLOW, 'refunded'].map(s => { const n = t.filter(o => o.status === s).length;
       return `<div class="sbar">${pill(s)}<div class="track" role="img" aria-label="${LABEL[s]}: ${n} of ${t.length}"><div class="fill" style="width:${n / max * 100}%;background:var(--${s})"></div></div><b>${n}</b></div>`; }).join('');
 
-    chart(live);
+    chart(live); sales(); insights();
 
     const up = t.filter(o => ['pending', 'preparing', 'ready'].includes(o.status)).sort((a, b) => a.pickup - b.pickup).slice(0, 6);
     $('next').innerHTML = up.length ? up.map(o => `<li><span class="t">${fmt(o.pickup)}</span><span class="who"><b>${esc(o.name)}</b><small>${o.items.map(itemLine).join(', ')}</small></span>${pill(o.status)}</li>`).join('')
       : '<li class="empty">Nothing waiting. Time for a coffee yourself.</li>';
   };
 
-  // pickups per 30-minute slot: single series, so one brand colour, no legend; hover tooltip + a hidden table for screen readers
+  // single-series bar chart (one brand colour, no legend), hover tooltip + a hidden table for screen readers.
+  // bins: [{ x: axis label or '', v: value, tip: tooltip text, row: table label }]
+  const barChart = (id, bins, { aria, caption, col, fy = v => v, mark = 'busiest', W = 640 }) => {
+    const H = 220, P = { l: 44, r: 8, t: 22, b: 28 }, iw = W - P.l - P.r, ih = H - P.t - P.b;
+    const peak = Math.max(...bins.map(b => b.v)), top = peak > 0 ? peak : 4, bw = iw / bins.length;
+    const y = v => P.t + ih - v / top * ih;
+    const ticks = [0, top / 2, top];
+    const bars = bins.map((b, i) => { const x = P.l + i * bw + 3, w = bw - 6, h = b.v / top * ih, yy = P.t + ih - h, r = Math.min(4, w / 2, h);
+      const d = h ? `M${x},${P.t + ih}V${yy + r}Q${x},${yy} ${x + r},${yy}H${x + w - r}Q${x + w},${yy} ${x + w},${yy + r}V${P.t + ih}Z` : '';
+      const hi = b.v === peak && peak > 0;
+      return `<path class="bar${hi ? ' busy' : ''}" d="${d}"/>` +
+        (hi ? `<text class="lab" x="${x + w / 2}" y="${yy - 6}" text-anchor="middle">${mark}</text>` : '') +
+        `<rect class="hit" x="${P.l + i * bw}" y="${P.t}" width="${bw}" height="${ih}" data-i="${i}"/>`; }).join('');
+    const xl = bins.map((b, i) => b.x ? `<text x="${P.l + i * bw + bw / 2}" y="${H - 8}" text-anchor="middle">${b.x}</text>` : '').join('');
+    const el = $(id);
+    el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${aria}">
+      <g class="grid">${ticks.map(v => `<line x1="${P.l}" x2="${W - P.r}" y1="${y(v)}" y2="${y(v)}"/><text x="${P.l - 8}" y="${y(v) + 4}" text-anchor="end">${fy(v)}</text>`).join('')}</g>
+      ${bars}${xl}</svg><div class="tip"></div>
+      <div class="sr"><table><caption>${caption}</caption><tr><th>${col[0]}</th><th>${col[1]}</th></tr>${bins.map(b => `<tr><td>${b.row}</td><td>${b.tip}</td></tr>`).join('')}</table></div>`;
+    const tip = el.querySelector('.tip'), svg = el.querySelector('svg');
+    svg.addEventListener('pointermove', e => { const h = e.target.closest('.hit'); if (!h) return tip.classList.remove('on');
+      const b = bins[+h.dataset.i], k = svg.getBoundingClientRect().width / W;
+      tip.textContent = `${b.row} · ${b.tip}`;
+      tip.style.left = (P.l + (+h.dataset.i + .5) * bw) * k + 'px'; tip.style.top = Math.min(y(b.v), P.t + ih - 4) * k + 'px'; tip.classList.add('on'); });
+    svg.addEventListener('pointerleave', () => tip.classList.remove('on'));
+  };
+
+  // today's pickups per 30-minute slot
   const chart = list => {
     const day = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Singapore' })).getDay();
     const [open, close] = HOURS[day] || [1140, 1320];
-    const bins = []; for (let m = open; m < close; m += 30) bins.push({ m, n: list.filter(o => o.pickup >= m && o.pickup < m + 30).length });
-    const W = 640, H = 220, P = { l: 30, r: 8, t: 22, b: 28 }, iw = W - P.l - P.r, ih = H - P.t - P.b;
-    const top = Math.max(4, ...bins.map(b => b.n)), bw = iw / bins.length, peak = Math.max(...bins.map(b => b.n));
-    const y = v => P.t + ih - v / top * ih;
-    const ticks = [0, Math.ceil(top / 2), top];
-    const bars = bins.map((b, i) => { const x = P.l + i * bw + 3, w = bw - 6, h = b.n / top * ih, yy = P.t + ih - h, r = Math.min(4, w / 2, h);
-      const d = h ? `M${x},${P.t + ih}V${yy + r}Q${x},${yy} ${x + r},${yy}H${x + w - r}Q${x + w},${yy} ${x + w},${yy + r}V${P.t + ih}Z` : '';
-      return `<path class="bar${b.n === peak && peak ? ' busy' : ''}" d="${d}"/>` +
-        (b.n === peak && peak ? `<text class="lab" x="${x + w / 2}" y="${yy - 6}" text-anchor="middle">busiest</text>` : '') +
-        `<rect class="hit" x="${P.l + i * bw}" y="${P.t}" width="${bw}" height="${ih}" data-i="${i}"/>`; }).join('');
-    const xl = bins.map((b, i) => b.m % 60 === 0 ? `<text x="${P.l + i * bw + bw / 2}" y="${H - 8}" text-anchor="middle">${fmt(b.m).replace(':00', '')}</text>` : '').join('');
-    $('chart').innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Pickups per half hour today. Busiest: ${peak} orders.">
-      <g class="grid">${ticks.map(v => `<line x1="${P.l}" x2="${W - P.r}" y1="${y(v)}" y2="${y(v)}"/><text x="${P.l - 8}" y="${y(v) + 4}" text-anchor="end">${v}</text>`).join('')}</g>
-      ${bars}${xl}</svg><div class="tip" id="tip"></div>
-      <table class="sr"><caption>Pickups per half hour</caption><tr><th>Time</th><th>Orders</th></tr>${bins.map(b => `<tr><td>${fmt(b.m)}</td><td>${b.n}</td></tr>`).join('')}</table>`;
-    const tip = $('tip'), svg = $('chart').querySelector('svg');
-    svg.addEventListener('pointermove', e => { const h = e.target.closest('.hit'); if (!h) return tip.classList.remove('on');
-      const b = bins[+h.dataset.i], r = svg.getBoundingClientRect(), k = r.width / W;
-      tip.textContent = `${fmt(b.m)}–${fmt(b.m + 30)} · ${b.n} pickup${b.n === 1 ? '' : 's'}`;
-      tip.style.left = (P.l + (+h.dataset.i + .5) * bw) * k + 'px'; tip.style.top = (Math.min(y(b.n), P.t + ih - 4)) * k + 'px'; tip.classList.add('on'); });
-    svg.addEventListener('pointerleave', () => tip.classList.remove('on'));
+    const bins = []; for (let m = open; m < close; m += 30) { const n = list.filter(o => o.pickup >= m && o.pickup < m + 30).length;
+      bins.push({ v: n, x: m % 60 === 0 ? fmt(m).replace(':00', '') : '', row: `${fmt(m)}–${fmt(m + 30)}`, tip: `${n} pickup${n === 1 ? '' : 's'}` }); }
+    barChart('chart', bins, { aria: `Pickups per half hour today. Busiest: ${Math.max(...bins.map(b => b.v))} orders.`, caption: 'Pickups per half hour', col: ['Time', 'Orders'], fy: v => Math.round(v) });
+  };
+
+  // manager view: sales for the last 7 days (refunds left out) + best sellers this week
+  const sales = () => {
+    const live = orders.filter(o => o.status !== 'refunded'), days = [];
+    for (let i = 6; i >= 0; i--) { const d = new Date(Date.now() - i * 864e5), key = sgDay(d), on = live.filter(o => o.day === key);
+      const v = Math.round(on.reduce((s, o) => s + o.total, 0) * 100) / 100;
+      const wd = d.toLocaleDateString('en-SG', { timeZone: 'Asia/Singapore', weekday: 'short' });
+      days.push({ v, n: on.length, x: i ? wd : 'Today', row: d.toLocaleDateString('en-SG', { timeZone: 'Asia/Singapore', weekday: 'long', day: 'numeric', month: 'short' }),
+        tip: `${money(v)} · ${on.length} order${on.length === 1 ? '' : 's'}` }); }
+    const week = days.reduce((s, d) => s + d.v, 0), n = days.reduce((s, d) => s + d.n, 0);
+    $('wkSum').innerHTML = `<b>${money(week)}</b> from ${n} order${n === 1 ? '' : 's'} · average ${money(n ? week / n : 0)} per order`;
+    barChart('salesChart', days, { aria: `Sales per day, last 7 days. Total ${money(week)}.`, caption: 'Sales per day, last 7 days', col: ['Day', 'Sales'],
+      fy: v => '$' + Math.round(v), mark: 'best day' });
+    const cut = sgDay(new Date(Date.now() - 6 * 864e5)), cups = {};
+    live.filter(o => o.day >= cut && o.day <= sgDay()).forEach(o => o.items.forEach(it => { cups[it.id] = (cups[it.id] || 0) + it.qty; }));
+    const top = Object.entries(cups).sort((a, b) => b[1] - a[1]).slice(0, 5), most = top.length ? top[0][1] : 1;
+    $('topDrinks').innerHTML = top.length ? top.map(([id, q]) => { const name = esc(byId[id] ? byId[id].name : id);
+      return `<div class="sbar"><span class="dn">${name}</span><div class="track" role="img" aria-label="${name}: ${q} cups"><div class="fill" style="width:${q / most * 100}%;background:var(--primary)"></div></div><b>${q}</b></div>`; }).join('')
+      : '<p class="empty">No sales yet this week.</p>';
+  };
+
+  // manager insights: this week (last 7 days incl. today) against the 7 days before it
+  const insights = () => {
+    const td = sgDay(), w0 = sgDay(new Date(Date.now() - 6 * 864e5)), p0 = sgDay(new Date(Date.now() - 13 * 864e5));
+    const thisWk = orders.filter(o => o.day >= w0 && o.day <= td), lastWk = orders.filter(o => o.day >= p0 && o.day < w0);
+    const ok = l => l.filter(o => o.status !== 'refunded'), sum = l => l.reduce((s, o) => s + o.total, 0);
+    const a = ok(thisWk), b = ok(lastWk), refunds = thisWk.filter(o => o.status === 'refunded');
+    const delta = (now, then, money_) => { if (!then) return now ? '<em class="up">new this week</em>' : '<em>no data last week</em>';
+      const pc = Math.round((now - then) / then * 100); if (!pc) return '<em>same as last week</em>';
+      return `<em class="${pc > 0 ? 'up' : 'down'}">${pc > 0 ? '▲' : '▼'} ${Math.abs(pc)}% vs last week</em>`; };
+    const avgA = a.length ? sum(a) / a.length : 0, avgB = b.length ? sum(b) / b.length : 0;
+    const names = new Map(); orders.forEach(o => { const k = o.name.trim().toLowerCase(); if (!names.has(k)) names.set(k, new Set()); names.get(k).add(o.day); });
+    const people = new Set(a.map(o => o.name.trim().toLowerCase())), back = [...people].filter(k => names.get(k).size > 1).length;
+    const tiles = [['Sales', money(sum(a)), delta(sum(a), sum(b))], ['Orders', a.length, delta(a.length, b.length)],
+      ['Average order', money(avgA), delta(avgA, avgB)],
+      ['Customers who came back', `${back} of ${people.size}`, '<em>ordered on 2 or more days</em>'],
+      ['Refunds', refunds.length ? `${refunds.length} · ${money(sum(refunds))}` : '0', refunds.length ? '<em class="down">check why in Orders</em>' : '<em>none this week</em>']];
+    $('wkStats').innerHTML = tiles.map(([l, v, d]) => `<div class="card stat wkt"><div><span>${l}</span><strong>${v}</strong>${d}</div></div>`).join('');
+
+    // busiest hours across the week, for prep and staffing
+    const hrs = {}; a.forEach(o => { if (o.pickup != null) { const h = Math.floor(o.pickup / 60); hrs[h] = (hrs[h] || 0) + 1; } });
+    const hk = Object.keys(hrs).map(Number), h0 = hk.length ? Math.min(...hk) : 19, h1 = hk.length ? Math.max(...hk) : 21, hb = [];
+    for (let h = h0; h <= h1; h++) { const n = hrs[h] || 0; hb.push({ v: n, x: fmt(h * 60).replace(':00', ''), row: `${fmt(h * 60)}–${fmt(h * 60 + 60)}`, tip: `${n} pickup${n === 1 ? '' : 's'}` }); }
+    barChart('hourChart', hb, { aria: 'Pickups per hour of day, this week.', caption: 'Pickups per hour, this week', col: ['Hour', 'Pickups'], fy: v => Math.round(v), W: 380 }); // narrow card, so a smaller canvas keeps text readable
+
+    // what sells: cups per menu section, plus how often people pick each option
+    const CAT = { coffee: 'Coffee', signature: 'Signatures', matcha: 'Matcha', tea: 'Tea' }, cat = {};
+    let cups = 0, iced = 0, hot = 0; const opt = { 'oat milk': 0, 'extra shot': 0, 'less sweet': 0, 'SO-Colombia beans': 0 };
+    a.forEach(o => o.items.forEach(it => { const m = byId[it.id], c = m && CAT[m.cat] ? CAT[m.cat] : 'Deals & other';
+      cat[c] = (cat[c] || 0) + it.qty; cups += it.qty;
+      if (it.temp === 'iced') iced += it.qty; if (it.temp === 'hot') hot += it.qty;
+      (it.opts || []).forEach(x => { const k = x.startsWith('oat milk') ? 'oat milk' : /less|no sugar|half/i.test(x) ? 'less sweet' : x; if (k in opt) opt[k] += it.qty; }); }));
+    const bar = (label, n, of, txt) => `<div class="sbar"><span class="dn">${label}</span><div class="track" role="img" aria-label="${label}: ${txt}"><div class="fill" style="width:${of ? n / of * 100 : 0}%;background:var(--primary)"></div></div><b>${txt}</b></div>`;
+    const cm = Object.entries(cat).sort((x, y) => y[1] - x[1]);
+    $('mix').innerHTML = cups ? cm.map(([c, n]) => bar(c, n, cups, Math.round(n / cups * 100) + '%')).join('') : '<p class="empty">No sales yet this week.</p>';
+    const pct = n => cups ? Math.round(n / cups * 100) + '%' : '0%';
+    $('addons').innerHTML = cups ? [['Iced', iced], ['Hot', hot], ['Oat milk', opt['oat milk']], ['Extra shot', opt['extra shot']], ['Less sweet', opt['less sweet']], ['SO-Colombia beans', opt['SO-Colombia beans']]]
+      .map(([l, n]) => bar(l, n, cups, pct(n))).join('') + `<p class="hintx">Share of all ${cups} cups this week. Add-ons like oat milk and extra shots are extra money per cup.</p>` : '';
   };
 
   const table = () => {
