@@ -1,7 +1,8 @@
 // A Jia Li cup that starts in the hero, peels off to dock at the side as you scroll,
 // changes drink per section, and finally drops into the Order button.
 (() => {
-  const anchor = document.querySelector('.cup-anchor'); if (!anchor) return;
+  const anchors = [...document.querySelectorAll('.cup-anchor')]; if (!anchors.length) return;
+  let anchor = anchors[0]; // the visible one: wide screens use the empty side of the hero text, narrow ones the photo stage
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   // levels are 0..1 of cup height, drawn back-to-front: cap, top, milk, base
   const D = {
@@ -65,6 +66,7 @@
   const frame = () => {
     const vw = innerWidth, vh = innerHeight, y = scrollY;
     // where it starts: the anchor box inside the hero (moves with the page)
+    anchor = anchors.find(x => x.offsetParent) || anchors[0];
     const a = anchor.getBoundingClientRect(), s0 = a.width / W0;
     // where it docks: left gutter if there is room, else small in the bottom-left corner
     const gutter = (vw - Math.min(1180, vw * .92)) / 2, side = gutter >= 100;

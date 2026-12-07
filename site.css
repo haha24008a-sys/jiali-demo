@@ -466,3 +466,10 @@ img{transition:opacity .5s}
   .masonry{columns:2;column-gap:10px}
   .masonry figure{margin-bottom:10px}
 }
+
+/* hero cup start: in the empty space right of the hero text on wide screens, on the photo stage on narrow ones */
+.hero>div:first-child{position:relative}
+.cup-anchor.side{left:auto;right:0;bottom:0;width:130px;height:195px}
+@media (min-width:901px){.cup-anchor.narrow{display:none}}
+@media (max-width:1180px){.cup-anchor.side{width:100px;height:150px}}
+@media (max-width:900px){.cup-anchor.side{display:none}}
