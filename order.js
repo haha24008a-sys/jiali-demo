@@ -115,7 +115,7 @@
     lines.innerHTML = cart.map(lineHtml).join('');
     const total = cart.reduce((s, l) => s + unit(l) * l.qty, 0);
     $('tot').innerHTML = n ? `<span>Total</span><b>${money(shownTot)}</b>` : '';
-    if (n && fx) fx.tick($('tot').querySelector('b'), shownTot, total, money); else if (n) $('tot').querySelector('b').textContent = money(total);
+    if (n && fx) fx.tick($('tot').querySelector('b'), shownTot, total, v => money(v === total ? v : Math.round(v * 10) / 10)) /* count in 10c steps */; else if (n) $('tot').querySelector('b').textContent = money(total);
     shownN = n; shownTot = total;
     const ts = slots(); $('coTime').innerHTML = ts.length ? ts.map(t => `<option value="${t.v}">${t.label}</option>`).join('') : '<option value="">Next opening (we will confirm)</option>';
     $('repeat').hidden = n > 0 || !$('sent').hidden || !last;
