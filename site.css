@@ -286,7 +286,23 @@ footer a{color:var(--honey)}
 .send{justify-content:center;margin-top:16px;border:0;font-size:1rem;width:100%}
 .fine{text-align:center;color:var(--muted);font-size:.85rem}
 .sent{margin-top:18px;background:#e7f0d8;border-radius:18px;padding:20px;display:grid;gap:8px}
-.sent b{font-family:var(--serif);font-size:1.3rem}
+.sent .tick{width:44px;height:44px;color:#3f6212}
+.sent h3{font-family:var(--serif);font-size:1.45rem;line-height:1.2;margin:0;outline:none}
+.sent p{margin:0}
+.rcpt{list-style:none;margin:4px 0 0;padding:12px 14px;background:var(--foam);border-radius:14px;display:grid;gap:6px}
+.rcpt li{display:flex;justify-content:space-between;gap:12px}
+.rcpt small{display:block;color:var(--muted)}
+.rcpt .sum{border-top:1.5px dashed #dcc29a;padding-top:8px;font-weight:800}
+.info{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin:4px 0}
+.info dt{font-weight:800}
+.info dd{margin:0}
+.info a{color:var(--brown);font-weight:700}
+.again-q{margin-top:6px!important}
+.again{display:grid;gap:8px}
+.again .btn{justify-content:center;width:100%;border:0;font:700 1rem var(--sans)}
+.sent p a{color:var(--brown);font-weight:700}
+.again .btn.ghosty{border:1.5px solid var(--brown)}
+.repeat{width:100%;margin-top:12px;text-align:center;white-space:normal}
 .btn.ghosty{border:1.5px solid var(--brown);color:var(--brown);background:none;justify-content:center;font:700 1rem var(--sans)}
 .toast{position:fixed;left:50%;bottom:28px;z-index:200;translate:-50% 20px;opacity:0;background:var(--espresso);color:var(--cream);padding:12px 20px;border-radius:999px;font-weight:600;pointer-events:none;transition:.3s var(--ease)}
 .toast.on{opacity:1;translate:-50% 0}

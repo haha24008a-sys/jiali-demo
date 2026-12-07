@@ -35,6 +35,7 @@
     <p class="cart-sub">Pick up at Blk 616 CCK St 62 #06-267. We confirm every order on WhatsApp.</p>
     <ul class="lines" id="lines"></ul>
     <div class="empty" id="empty">Nothing here yet. Tap <b>+</b> next to a drink on the menu.</div>
+    <button class="btn ghosty repeat" id="repeat" type="button" hidden></button>
     <div class="tot" id="tot"></div>
     <form class="co" id="co" novalidate>
       <label for="coName">Your name *</label>
@@ -47,14 +48,31 @@
       <button class="btn main send" type="submit">Send order on WhatsApp</button>
       <p class="fine">No payment online. Pay when you collect.</p>
     </form>
-    <div class="sent" id="sent" hidden><b>Order sent to WhatsApp</b><p>Jia Li will reply to confirm. Didn't open? <a id="sentLink" target="_blank" rel="noopener">Tap here</a>.</p>
-      <button class="btn ghosty" id="clear" type="button">Start a new order</button></div>
+    <div class="sent" id="sent" hidden>
+      <svg class="tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m7.5 12.5 3 3 6-6.5"/></svg>
+      <h3 id="sentT" tabindex="-1">Thank you for ordering!</h3>
+      <p>Your order is ready to go in WhatsApp. <b>Tap Send there</b> so it reaches Jia Li. Didn't open? <a id="sentLink" target="_blank" rel="noopener">Tap here</a>.</p>
+      <ul class="rcpt" id="rcpt"></ul>
+      <dl class="info">
+        <dt>Pickup</dt><dd id="sentTime"></dd>
+        <dt>Where</dt><dd>Blk 616 Choa Chu Kang St 62, #06-267 · <a href="https://www.google.com/maps/dir/?api=1&amp;destination=Blk+616+Choa+Chu+Kang+Street+62+Singapore+680616" target="_blank" rel="noopener">Directions</a></dd>
+        <dt>Payment</dt><dd>Pay when you collect. Nothing is charged online.</dd>
+        <dt>Confirm</dt><dd>Jia Li replies on WhatsApp to confirm your time. Need a change? Just reply to her there.</dd>
+      </dl>
+      <p class="again-q"><b>Want to order again?</b></p>
+      <div class="again"><button class="btn main" id="same" type="button">Order the same again</button>
+        <button class="btn ghosty" id="clear" type="button">Start a new order</button></div>
+    </div>
   </aside>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>`);
 
   const $ = id => document.getElementById(id);
   const fab = $('fab'), cartEl = $('cart'), scrim = $('scrim'), lines = $('lines');
   let opener, toastT;
+  // last sent order, so a returning customer can repeat it in one tap
+  let last = null;
+  try { last = JSON.parse(localStorage.getItem('jiali-last')); } catch { last = null; }
+  if (last && !(Array.isArray(last.cart) && last.cart.every(l => l && byId[l.id] && l.qty > 0))) last = null;
 
   const slots = () => {
     const sg = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Singapore' }));
@@ -93,13 +111,15 @@
     if (fx) fx.tick($('fabN'), shownN, n, v => Math.round(v)); else $('fabN').textContent = n;
     fab.classList.toggle('has', n > 0);
     fab.setAttribute('aria-label', `Open order, ${n} item${n === 1 ? '' : 's'}`);
-    $('empty').hidden = n > 0; $('co').hidden = n === 0 || !$('sent').hidden;
+    $('empty').hidden = n > 0 || !$('sent').hidden; $('co').hidden = n === 0 || !$('sent').hidden;
     lines.innerHTML = cart.map(lineHtml).join('');
     const total = cart.reduce((s, l) => s + unit(l) * l.qty, 0);
     $('tot').innerHTML = n ? `<span>Total</span><b>${money(shownTot)}</b>` : '';
     if (n && fx) fx.tick($('tot').querySelector('b'), shownTot, total, money); else if (n) $('tot').querySelector('b').textContent = money(total);
     shownN = n; shownTot = total;
     const ts = slots(); $('coTime').innerHTML = ts.length ? ts.map(t => `<option value="${t.v}">${t.label}</option>`).join('') : '<option value="">Next opening (we will confirm)</option>';
+    $('repeat').hidden = n > 0 || !$('sent').hidden || !last;
+    if (last) $('repeat').textContent = `Order again: ${last.cart.map(l => `${l.qty}x ${byId[l.id].name}`).join(', ')}`;
     save();
   };
 
@@ -161,7 +181,15 @@
     const url = `https://wa.me/${WA}?text=${encodeURIComponent(msg)}`;
     logOrder(name, total);
     $('sentLink').href = url; window.open(url, '_blank', 'noopener');
-    $('co').hidden = true; $('sent').hidden = false;
+    // thank-you screen: receipt + pickup info, then the cart empties (the order lives on in `last`)
+    last = { cart: cart.map(l => ({ ...l })), name };
+    localStorage.setItem('jiali-last', JSON.stringify(last)); localStorage.setItem('jiali-name', name);
+    $('sentT').textContent = `Thank you for ordering, ${name}!`;
+    $('rcpt').innerHTML = cart.map(l => { const d = desc(l);
+      return `<li><span>${l.qty}x ${esc(byId[l.id].name)}${d ? ` <small>${esc(d)}</small>` : ''}</span><span>${money(unit(l) * l.qty)}</span></li>`; }).join('')
+      + `<li class="sum"><span>Total</span><span>${money(total)}</span></li>`;
+    $('sentTime').textContent = $('coTime').selectedOptions[0].textContent;
+    cart = []; $('coNote').value = ''; $('sent').hidden = false; render(); $('sentT').focus();
   });
   // also save the order to Supabase for the staff dashboard (admin.html). WhatsApp stays the confirmation,
   // so if this save fails the order still reaches Jia Li; we only log it.
@@ -178,7 +206,10 @@
       .then(r => { if (!r.ok) r.text().then(t => console.warn('Order not saved to dashboard:', r.status, t)); })
       .catch(err => console.warn('Order not saved to dashboard:', err));
   };
-  $('clear').onclick = () => { cart = []; $('sent').hidden = true; $('coNote').value = ''; render(); };
+  const again = () => { cart = last.cart.map(l => ({ ...l })); $('sent').hidden = true; render(); $('coName').focus(); };
+  $('same').onclick = again; $('repeat').onclick = again;
+  $('clear').onclick = () => { $('sent').hidden = true; render(); close(); toast('Pick your drinks from the menu'); };
+  $('coName').value = localStorage.getItem('jiali-name') || '';
 
   // self-check: every price used in the cart is a real number
   console.assert(Object.values(byId).every(m => [m.hot, m.iced].some(p => typeof p === 'number')), 'menu item without a price');
