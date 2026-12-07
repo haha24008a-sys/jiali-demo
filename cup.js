@@ -1,5 +1,5 @@
 // A Jia Li cup that starts in the hero, peels off to dock at the side as you scroll,
-// changes drink per section, and finally drops into the Order button.
+// changes drink per section, and fades out near the end of the page.
 (() => {
   const anchors = [...document.querySelectorAll('.cup-anchor')]; if (!anchors.length) return;
   let anchor = anchors[0]; // the visible one: wide screens use the empty side of the hero text, narrow ones the photo stage
@@ -48,9 +48,8 @@
   </button>`);
   const el = document.getElementById('cupfly'), inner = document.getElementById('cupin'), label = document.getElementById('cuplabel');
   const lv = Object.fromEntries([...el.querySelectorAll('.lv')].map(r => [r.dataset.l, r]));
-  const fab = document.getElementById('fab');
   const W0 = 70; // docked cup width (px); height follows the 100x150 viewBox
-  let cur = '', lastY = scrollY, tilt = 0, landed = false;
+  let cur = '', lastY = scrollY, tilt = 0;
 
   const pour = key => {
     if (key === cur) return; cur = key; const d = D[key];
@@ -76,12 +75,9 @@
     let x = lerp(a.left, dx, t), yy = lerp(a.top, dy, t), s = lerp(s0, s1, t), o = 1;
     // data-late: hero already shows a big cup, so the small one only fades in once it peels away
     if (anchor.dataset.late !== undefined) o = clamp((t - .25) / .35);
-    // final drop into the Order button over the last half screen of the page
+    // near the page end it fades out where it is, so it never crosses the Visit section
     const max = document.documentElement.scrollHeight - vh, e = ease(clamp((y - (max - vh * .5)) / (vh * .45)));
-    if (fab && e > 0) { const f = fab.getBoundingClientRect();
-      x = lerp(x, f.left + f.width / 2 - W0 * .15, e); yy = lerp(yy, f.top - 6, e); s = lerp(s, .3, e); o = 1 - clamp((e - .75) / .25); }
-    if (e >= .98 && !landed) { landed = true; fab && (fab.classList.remove('bump'), void fab.offsetWidth, fab.classList.add('bump')); }
-    if (e < .5) landed = false;
+    o *= 1 - e;
     el.style.transform = `translate(${x}px,${yy}px) scale(${s})`; el.style.opacity = o;
     el.style.pointerEvents = o < .5 ? 'none' : ''; el.classList.toggle('docked', t > .95 && e < .1);
     // slosh: tilt with scroll speed, spring back
