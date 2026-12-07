@@ -646,3 +646,7 @@ body .mc{border-color:var(--line)}
 .card figure{aspect-ratio:auto;height:min(clamp(300px,34vw,440px),calc(100dvh - 400px));min-height:180px}
 .progress{margin-top:22px}
 @media (max-width:760px),(prefers-reduced-motion:reduce){.sticky{padding-top:90px}.card figure{height:auto;aspect-ratio:4/5}}
+/* jump nav: only the icon is clickable; the hidden label must not cover content beside it */
+#jump a{position:relative;padding:5px 4px!important}
+#jump span{position:absolute;right:calc(100% + 8px);top:50%;margin-top:-12px;white-space:nowrap;pointer-events:none}
+#jump a:hover span,#jump a:focus-visible span{transform:none}
