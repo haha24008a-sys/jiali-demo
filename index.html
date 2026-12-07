@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jia Li Coffee Roaster · Home café in Yew Tee</title>
+<meta name="description" content="A home-based café in Yew Tee, Singapore. Hand-pulled espresso, matcha and latte art. Open Mon–Fri 7–10pm, Sun 9am–5:30pm.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..600&family=Nunito:wght@400;500;600;700&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<script src="transition.js"></script>
+<a class="skip" href="#story">Skip to content</a>
+
+<div id="loader" aria-hidden="true">
+  <div class="ld">
+    <svg viewBox="0 0 64 64"><defs><clipPath id="cup"><path d="M12 22h34l-3 28a6 6 0 0 1-6 5H21a6 6 0 0 1-6-5z"/></clipPath></defs>
+      <g clip-path="url(#cup)"><rect class="fill" x="10" y="22" width="40" height="34" fill="#b45309"/><rect class="fill" x="10" y="22" width="40" height="7" fill="#f3e3c8"/></g>
+      <path d="M12 22h34l-3 28a6 6 0 0 1-6 5H21a6 6 0 0 1-6-5z" fill="none" stroke="#f3e3c8" stroke-width="2.5"/>
+      <path d="M46 28h4a6 6 0 0 1 0 12h-5" fill="none" stroke="#f3e3c8" stroke-width="2.5"/></svg>
+    <p>brewing your cup…</p>
+  </div>
+</div>
+
+<header id="top">
+  <div class="wrap bar">
+    <a class="brand" href="#home" aria-label="Jia Li Coffee Roaster, home">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><rect x="9" y="9" width="22" height="22" transform="rotate(45 20 20)" fill="#e0a458" opacity=".55"/>
+        <g fill="#92400e"><ellipse cx="20" cy="11" rx="5" ry="7.5"/><ellipse cx="20" cy="29" rx="5" ry="7.5"/><ellipse cx="11" cy="20" rx="7.5" ry="5"/><ellipse cx="29" cy="20" rx="7.5" ry="5"/></g>
+        <g stroke="#fdf6e9" stroke-width="1.3" fill="none"><path d="M20 5v12M20 23v12M5 20h12M23 20h12"/></g></svg>
+      <span><b>JIA LI</b><small>COFFEE ROASTER</small></span>
+    </a>
+    <nav aria-label="Main"><ul>
+      <li><a href="#story">Story</a></li><li><a href="#menu">Menu</a></li><li><a href="matcha.html">Matcha</a></li><li><a href="#gallery">Gallery</a></li>
+      <li><a class="pill" href="#visit">Visit us</a></li>
+    </ul></nav>
+  </div>
+</header>
+
+<nav id="jump" aria-label="Jump to section">
+  <a href="#home"><span>Home</span><i></i></a>
+  <a href="#story"><span>Our story</span><i></i></a>
+  <a href="#signatures"><span>Signatures</span><i></i></a>
+  <a href="#menu"><span>Menu</span><i></i></a>
+  <a href="#matcha-bar"><span>Matcha bar</span><i></i></a>
+  <a href="#gallery"><span>Gallery</span><i></i></a>
+  <a href="#visit"><span>Hours &amp; map</span><i></i></a>
+</nav>
+
+<main>
+<!-- HERO -->
+<section id="home">
+  <div class="wrap hero">
+    <div>
+      <span class="eyebrow">Home café · Yew Tee, Singapore</span>
+      <h1><span class="line"><span>Coffee poured</span></span><span class="line"><span>in a <em>real home</em>,</span></span><span class="line"><span>just for you.</span></span></h1>
+      <p class="lede">Hand-pulled espresso, whisked matcha and a little latte art, served from our kitchen counter on Choa Chu Kang Street 62.</p>
+      <div id="status" class="status" role="status"><i></i><span>Checking our hours…</span></div>
+      <div class="ctas">
+        <a class="btn main" href="#menu">See the menu
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a class="btn ghost" href="#visit">Find us</a>
+      </div>
+    </div>
+    <div class="stage" aria-hidden="true">
+      <svg class="steam" viewBox="0 0 120 160"><path d="M40 150c-16-24 16-38 0-64s14-40 0-70"/><path d="M62 150c-16-24 16-38 0-64s14-40 0-70"/><path d="M84 150c-16-24 16-38 0-64s14-40 0-70"/></svg>
+      <figure class="polar p1" data-depth="0.06"><img src="assets/jiali-05.webp" alt=""><figcaption>a quiet classic</figcaption></figure>
+      <figure class="polar p2" data-depth="0.12"><img src="assets/jiali-39.webp" alt=""><figcaption>latte art horse</figcaption></figure>
+      <figure class="polar p3" data-depth="0.18"><img src="assets/jiali-34.webp" alt=""><figcaption>iced matcha latte</figcaption></figure>
+      <div class="cup-anchor"></div>
+    </div>
+  </div>
+  <a class="scrollcue" href="#story">scroll for a cuppa
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></a>
+</section>
+
+<div class="marquee" aria-hidden="true" data-top="#2e1b12" data-below="#fdf6e9"><div class="track" id="track">
+  <span>Magic Matcha</span><span>Espresso Tonic</span><span>Osmanthus Mont Blanc</span><span>Creamy Latte</span><span>Cocobrew</span><span>Autumn Tie Guan Yin</span><span>Ice Dirty Matcha</span><span>Aerococo</span>
+</div></div>
+
+<!-- STORY -->
+<section id="story" class="sec" data-float="bean">
+  <div class="wrap story">
+    <div class="reveal">
+      <p class="kicker">our story</p>
+      <h2>A café the size of <em>a living room</em>.</h2>
+      <p class="big">Jia Li means “a good home”. That is the whole idea. No chain counter, no rush, just a cup made the slow way in our own kitchen.</p>
+      <p>We roast and brew from home in Yew Tee. Every cup is weighed, timed and poured by hand, then finished with whatever latte art the milk feels like that day: a swan, a rabbit, sometimes a horse.</p>
+      <p>Come by after work on a weekday evening or slow down with us on a Sunday morning. Our cat might say hello.</p>
+      <div class="facts">
+        <div><b>7pm</b><small>weeknight opening</small></div>
+        <div><b>$3.50</b><small>espresso from</small></div>
+        <div><b>+$0.50</b><small>oat milk swap</small></div>
+      </div>
+    </div>
+    <div class="mosaic reveal">
+      <figure class="m1"><img src="assets/jiali-22.webp" alt="Pour-over brewing on a scale at the home counter" loading="lazy"><span class="tag">slow pour-over</span></figure>
+      <figure class="m2"><img src="assets/jiali-13.webp" alt="Cappuccino with heart latte art beside coffee beans" loading="lazy"></figure>
+      <figure class="m3"><img src="assets/jiali-37.webp" alt="A cat walking past while latte art is poured" loading="lazy"><span class="tag">our barista's cat</span></figure>
+      <figure class="m4"><img src="assets/jiali-38.webp" alt="Espresso shot pulling onto a scale" loading="lazy"><span class="tag">weighed every shot</span></figure>
+      <figure class="m5"><img src="assets/jiali-04.webp" alt="Jia Li cups stacked with a lucky cat" loading="lazy"></figure>
+    </div>
+  </div>
+</section>
+
+<!-- SIGNATURES (pinned horizontal scroll) -->
+<section id="signatures" class="pin">
+  <div class="sticky">
+    <div class="wrap sig-head reveal">
+      <div><p class="kicker">5 best sellers</p><h2 style="font-size:clamp(2.2rem,4.6vw,3.8rem)">Our regulars' favourites</h2></div>
+      <p>Keep scrolling. The drinks slide past like they're coming down the counter.</p>
+    </div>
+    <div class="reel" id="reel">
+      <article class="card"><figure><img src="assets/jiali-03.webp" alt="Magic Matcha in a Jia Li cup" loading="lazy"></figure><div><span class="no">no. 01</span><h3>Magic Matcha</h3><p>An upside-down matcha: a pillowy cloud of sweet matcha foam over ice-cold milk. $6.50</p></div></article>
+      <article class="card"><figure><img src="assets/jiali-32.webp" alt="Cocobrew, iced black coffee" loading="lazy"></figure><div><span class="no">no. 02</span><h3>Cocobrew</h3><p>Cold brew steeped in coconut water with SO Colombia coffee and a few tea leaves. $6</p></div></article>
+      <article class="card"><figure><img src="assets/jiali-31.webp" alt="Iced Creamy Latte" loading="lazy"></figure><div><span class="no">no. 03</span><h3>Ice Creamy Latte</h3><p>Thick and silky, much creamier than standard iced coffee, under an espresso cloud. $5.50</p></div></article>
+      <article class="card"><figure><img src="assets/jiali-11.webp" alt="Spring and Autumn Tie Guan Yin tea lattes" loading="lazy"></figure><div><span class="no">no. 04</span><h3>Autumn Tie Guan Yin</h3><p>Smooth cold-brew Tie Guan Yin under sweet osmanthus cold foam. $5</p></div></article>
+      <article class="card"><figure><img src="assets/jiali-25.webp" alt="Iced Mocha" loading="lazy"></figure><div><span class="no">no. 05</span><h3>Ice Mocha</h3><p>Rich cocoa and triple-origin espresso, like a chocolate fudge cake. $5.50</p></div></article>
+      <article class="card"><figure><img src="assets/jiali-02.webp" alt="Osmanthus Mont Blanc" loading="lazy"></figure><div><span class="no">bonus</span><h3>Osmanthus Mont Blanc</h3><p>Floral and elegant under osmanthus cold foam. Autumn in a glass. $6.50</p></div></article>
+    </div>
+    <div class="wrap"><div class="progress"><i id="bar"></i></div></div>
+  </div>
+</section>
+
+<!-- MENU -->
+<section id="menu" class="sec" data-float="bean">
+  <div class="wrap">
+    <div class="menu-top reveal">
+      <div><p class="kicker">the menu</p><h2>Hot or iced, <em>your call</em>.</h2></div>
+      <div class="tabs" id="menuTabs" role="tablist" aria-label="Menu categories"></div>
+    </div>
+    <div class="board" id="menuBoard">
+      <div class="paper reveal">
+        <div class="cols"><span>Hot</span><span>Iced</span></div>
+        <div id="menuPanels"></div>
+        <p class="note">* oat milk +$0.50 · extra shot +$1 · single-origin Colombia beans +$0.50</p>
+      </div>
+      <div class="reveal">
+        <div class="menu-photo"><div id="menuShot" class="shot-in"></div><p class="menu-cap" id="menuCap" aria-live="polite"></p></div>
+        <div class="deals">
+          <div class="deal"><b>2 for $10</b><small>Ice Mocha + Ice Matcha</small><button class="add wide light" type="button" data-add="deal">Add deal</button></div>
+          <div class="deal g"><b>10% off</b><small>matcha on weekday nights</small></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MATCHA TEASER -> matcha.html -->
+<section id="matcha-bar" class="teaser">
+  <div class="wrap teaser-in reveal">
+    <div>
+      <p class="kicker">the matcha bar</p>
+      <h2>Green, whisked, <em>a little magic</em>.</h2>
+      <p>Magic Matcha, fruit matcha, dirty matcha and how we whisk it. It all lives on its own page.</p>
+      <a class="btn main" href="matcha.html">Visit the matcha bar
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    </div>
+    <div class="teaser-cups" aria-hidden="true">
+      <img src="assets/jiali-27.webp" alt="" loading="lazy"><img src="assets/jiali-03.webp" alt="" loading="lazy"><img src="assets/jiali-21.webp" alt="" loading="lazy">
+    </div>
+  </div>
+</section>
+
+<!-- GALLERY -->
+<section id="gallery" class="sec" data-float="bean" style="padding-top:0">
+  <div class="wrap">
+    <div class="reveal"><p class="kicker">from our counter</p><h2>Little moments, <em>poured daily</em>.</h2></div>
+    <div class="masonry" id="masonry"></div>
+  </div>
+</section>
+
+<!-- VISIT -->
+<section id="visit" class="sec">
+  <div class="wrap visit">
+    <div class="reveal">
+      <p class="kicker">come over</p>
+      <h2>Ring the bell, <em>we're home</em>.</h2>
+      <p class="addr">Blk 616 Choa Chu Kang Street 62<br>#06-267, Singapore 680616</p>
+      <table class="hours" aria-label="Opening hours">
+        <tbody id="hours"></tbody>
+      </table>
+      <div class="contact">
+        <a class="btn main" href="https://www.google.com/maps/dir/?api=1&amp;destination=Blk+616+Choa+Chu+Kang+Street+62+Singapore+680616" target="_blank" rel="noopener">Get directions</a>
+        <a class="btn ghost" href="https://wa.me/6588384738" target="_blank" rel="noopener">WhatsApp</a>
+        <a class="btn ghost" href="https://www.instagram.com/jialicoffeeroaster/" target="_blank" rel="noopener">Instagram</a>
+        <a class="btn ghost" href="https://jia-li-coffee-roaster.callbell.shop" target="_blank" rel="noopener">Order online</a>
+      </div>
+      <p class="hint">It's a home, so please keep voices low in the corridor. Call 8838 4738 if you can't find us.</p>
+    </div>
+    <div class="map reveal">
+      <iframe title="Map to Jia Li Coffee Roaster, Blk 616 Choa Chu Kang Street 62" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
+        src="https://maps.google.com/maps?q=Blk%20616%20Choa%20Chu%20Kang%20Street%2062%20Singapore%20680616&amp;z=17&amp;output=embed"></iframe>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap">
+  <span>© Jia Li Coffee Roaster · Yew Tee, Singapore</span>
+  <span><a href="https://www.instagram.com/jialicoffeeroaster/" target="_blank" rel="noopener">@jialicoffeeroaster</a> · 8838 4738</span>
+</div></footer>
+
+<div id="lb" role="dialog" aria-modal="true" aria-label="Photo viewer">
+  <img alt="">
+  <button class="x" aria-label="Close">✕</button>
+  <button class="pv" aria-label="Previous photo">‹</button>
+  <button class="nx" aria-label="Next photo">›</button>
+</div>
+
+<script>
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// loader -> reveal hero
+addEventListener('load', () => setTimeout(() => {
+  document.getElementById('loader').classList.add('done');
+  document.body.classList.add('ready');
+}, reduce || window.__jlArrive ? 0 : 1400));
+
+// hours: Sat closed (not listed by the shop)
+const HOURS = [ // index = JS getDay(), minutes from midnight
+  ['Sunday', 540, 1050], ['Monday', 1140, 1320], ['Tuesday', 1140, 1320], ['Wednesday', 1140, 1320],
+  ['Thursday', 1140, 1320], ['Friday', 1140, 1320], ['Saturday', null, null]];
+const fmt = m => { const h = Math.floor(m / 60), mm = m % 60, ap = h >= 12 ? 'pm' : 'am';
+  return `${(h % 12) || 12}${mm ? ':' + String(mm).padStart(2, '0') : ''}${ap}`; };
+const sg = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Singapore' }));
+const day = sg.getDay(), now = sg.getHours() * 60 + sg.getMinutes();
+document.getElementById('hours').innerHTML = [1, 2, 3, 4, 5, 6, 0].map(d => {
+  const [n, o, c] = HOURS[d];
+  return `<tr class="${d === day ? 'today' : ''}${o == null ? ' off' : ''}"><td>${n}</td><td>${o == null ? 'Closed' : fmt(o) + ' – ' + fmt(c)}</td></tr>`;
+}).join('');
+(() => {
+  const el = document.getElementById('status'), [, o, c] = HOURS[day];
+  if (o != null && now >= o && now < c) { el.classList.add('open'); el.lastChild.textContent = `Open now · until ${fmt(c)}`; return; }
+  if (o != null && now < o) { el.lastChild.textContent = `Opens today at ${fmt(o)}`; return; }
+  for (let i = 1; i <= 7; i++) { const d = (day + i) % 7, [n, oo] = HOURS[d];
+    if (oo != null) { el.lastChild.textContent = `Closed now · opens ${i === 1 ? 'tomorrow' : n} ${fmt(oo)}`; return; } }
+})();
+
+// gallery (skips graphics/menus already shown elsewhere)
+const skip = new Set([1, 10, 18, 40]);
+const shots = []; for (let i = 1; i <= 42; i++) if (!skip.has(i)) shots.push(`assets/jiali-${String(i).padStart(2, '0')}.webp`);
+const mas = document.getElementById('masonry');
+mas.innerHTML = shots.map((s, i) => `<button class="shot reveal" data-i="${i}" aria-label="Open photo ${i + 1} of ${shots.length}"><img src="${s}" alt="" loading="lazy"></button>`).join('');
+const lb = document.getElementById('lb'), lbImg = lb.querySelector('img'); let cur = 0, opener;
+const show = i => { cur = (i + shots.length) % shots.length; lbImg.src = shots[cur]; lbImg.alt = `Photo ${cur + 1} of ${shots.length}`; };
+mas.addEventListener('click', e => { const b = e.target.closest('.shot'); if (!b) return; opener = b; show(+b.dataset.i); lb.classList.add('on'); lb.querySelector('.x').focus(); });
+const close = () => { lb.classList.remove('on'); opener && opener.focus(); };
+lb.querySelector('.x').onclick = close; lb.querySelector('.pv').onclick = () => show(cur - 1); lb.querySelector('.nx').onclick = () => show(cur + 1);
+lb.addEventListener('click', e => { if (e.target === lb) close(); });
+addEventListener('keydown', e => { if (!lb.classList.contains('on')) return;
+  if (e.key === 'Escape') close(); if (e.key === 'ArrowLeft') show(cur - 1); if (e.key === 'ArrowRight') show(cur + 1); });
+
+// scroll reveals
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .12 });
+document.querySelectorAll('.reveal').forEach((el, i) => { el.style.transitionDelay = (el.classList.contains('shot') ? (i % 4) * 60 : 0) + 'ms'; io.observe(el); });
+
+// marquee: duplicate for seamless loop
+const tr = document.getElementById('track'); tr.innerHTML += tr.innerHTML;
+
+// scroll-driven bits: header, hero parallax, pinned reel, jump nav
+const header = document.getElementById('top'), pin = document.getElementById('signatures'), reel = document.getElementById('reel'), bar = document.getElementById('bar');
+const polars = document.querySelectorAll('.polar'), jump = document.getElementById('jump');
+const secs = [...jump.querySelectorAll('a')].map(a => [a, document.querySelector(a.getAttribute('href'))]);
+const pinned = () => !reduce && innerWidth > 760;
+const sizePin = () => { pin.style.setProperty('--pinh', pinned() ? (innerHeight + reel.scrollWidth - innerWidth + 200) + 'px' : 'auto'); };
+let ticking = false;
+const onScroll = () => {
+  const y = scrollY;
+  header.classList.toggle('solid', y > innerHeight * .7);
+  if (!reduce) polars.forEach(p => p.style.transform = `translateY(${-y * p.dataset.depth}px)`);
+  if (pinned()) {
+    const r = pin.getBoundingClientRect(), dist = pin.offsetHeight - innerHeight, t = Math.min(1, Math.max(0, -r.top / dist));
+    reel.style.transform = `translateX(${-t * (reel.scrollWidth - innerWidth + 100)}px)`; bar.style.width = t * 100 + '%';
+  }
+  let active = secs[0];
+  secs.forEach(s => { if (s[1].getBoundingClientRect().top < innerHeight * .45) active = s; });
+  secs.forEach(s => s[0].classList.toggle('on', s === active));
+  const darkNow = ['home', 'signatures', 'matcha-bar', 'visit'].includes(active[1].id);
+  jump.classList.toggle('dark', darkNow);
+  ticking = false;
+};
+addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
+addEventListener('resize', () => { sizePin(); onScroll(); });
+addEventListener('load', () => { sizePin(); onScroll(); });
+sizePin(); onScroll();
+</script>
+<script src="menu.js"></script>
+<script src="order.js"></script>
+<script src="cup.js"></script>
+<script src="wave.js"></script>
+<script src="fx.js"></script>
+</body>
+</html>
