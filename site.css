@@ -313,28 +313,6 @@ footer a{color:var(--honey)}
 @media (max-width:600px){.fab span{display:none}.toast{bottom:90px;width:max-content;max-width:90vw}}
 [hidden]{display:none!important}
 
-/* ---------- scroll-following cup ---------- */
-.cup-anchor{position:absolute;left:4%;bottom:0;width:150px;height:225px;pointer-events:none}
-.cupfly{position:fixed;left:0;top:0;z-index:95;width:70px;height:105px;padding:0;border:0;background:none;transform-origin:0 0;opacity:0;will-change:transform}
-.cupfly:not(.show){visibility:hidden}
-.cupfly.show .cupin{animation:drop .9s var(--ease) both}
-@keyframes drop{from{transform:translateY(-40px) rotate(-8deg);opacity:0}}
-.cupin{display:block;width:100%;height:100%;transform-origin:50% 90%;filter:drop-shadow(0 2px 2px rgba(42,26,18,.35)) drop-shadow(0 14px 18px rgba(20,10,5,.5))}
-.cupin svg{width:100%;height:100%;overflow:visible}
-.cupfly .lv{transform-box:fill-box;transform-origin:50% 100%;transform:scaleY(0);transition:transform .9s var(--ease),fill .6s}
-.cupfly .ice rect{fill:rgba(255,255,255,.55);stroke:rgba(255,255,255,.9);stroke-width:1}
-.cupfly .ice,.cupfly .straw,.cupfly .steamc{opacity:0;transition:opacity .5s}
-.cupfly.iced .ice,.cupfly.iced .straw{opacity:1}
-.cupfly .straw{stroke:#e0a458;stroke-width:5;stroke-linecap:round}
-.cupfly .steamc path{fill:none;stroke:rgba(160,120,90,.6);stroke-width:2.5;stroke-linecap:round;animation:steam 2.8s ease-in-out infinite}
-.cupfly .steamc path:nth-child(2){animation-delay:1.2s}
-.cupfly.hot .steamc{opacity:1}
-.cuplabel{position:absolute;left:50%;top:100%;translate:-50% 4px;white-space:nowrap;font-family:var(--hand);font-size:1.15rem;font-weight:700;color:var(--brown);background:rgba(253,246,233,.92);padding:0 10px;border-radius:999px;opacity:0;transition:opacity .3s}
-.cupfly.docked .cuplabel.on{opacity:1}
-.cupfly:hover .cupin{transform:rotate(-6deg) scale(1.05)!important}
-.cupfly::after{content:"order";position:absolute;left:50%;top:-6px;translate:-50% -100%;font:700 .72rem var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--cream);background:var(--brown);padding:3px 9px;border-radius:999px;opacity:0;transition:opacity .2s}
-.cupfly.docked:hover::after,.cupfly.docked:focus-visible::after{opacity:1}
-@media (max-width:900px){.cup-anchor{width:110px;height:165px}}
 
 /* ---------- page-to-page colour wash ---------- */
 .pagewash{position:fixed;inset:0;z-index:400;pointer-events:none;display:grid;place-items:center;visibility:hidden}
@@ -487,12 +465,6 @@ img{transition:opacity .5s}
   .masonry figure{margin-bottom:10px}
 }
 
-/* hero cup start: in the empty space right of the hero text on wide screens, on the photo stage on narrow ones */
-.hero>div:first-child{position:relative}
-.cup-anchor.side{left:auto;right:0;bottom:0;width:130px;height:195px}
-@media (min-width:901px){.cup-anchor.narrow{display:none}}
-@media (max-width:1180px){.cup-anchor.side{width:100px;height:150px}}
-@media (max-width:900px){.cup-anchor.side{display:none}}
 
 
 /* =========================================================
@@ -515,7 +487,7 @@ h1,h2,h3{font-weight:500;letter-spacing:-.015em;line-height:1.05}
 .sec h2 em,.teaser h2 em,#home h1 em{font-weight:400}
 
 /* labels that used the handwriting font become quiet uppercase eyebrows */
-.kicker,.note,.pnote,.card .no,.tag,.cuplabel,.scrollcue,.polar figcaption,.ld p{
+.kicker,.note,.pnote,.card .no,.tag,.scrollcue,.polar figcaption,.ld p{
   font-family:var(--sans)!important;font-weight:700;font-size:.74rem!important;letter-spacing:.22em;text-transform:uppercase;line-height:1.4}
 .kicker{display:inline-flex;align-items:center;gap:12px;color:var(--primary)}
 .kicker::before{content:"";width:28px;height:1px;background:currentColor}
@@ -612,5 +584,5 @@ body .mc{border-color:var(--line)}
 #home .scrollcue{z-index:1}
 @media (max-width:900px){
   .hero-shade{background:linear-gradient(180deg,rgba(28,21,17,.55) 0%,rgba(28,21,17,.8) 55%,rgba(28,21,17,.92) 100%)}
-  #home .stage{height:170px}
+  #home .stage{display:none}
 }
