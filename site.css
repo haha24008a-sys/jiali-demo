@@ -593,3 +593,21 @@ body .mc{border-color:var(--line)}
 .teaser-shade{position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(90deg,rgba(40,50,28,.88) 0%,rgba(40,50,28,.6) 42%,rgba(40,50,28,.08) 78%)}
 .teaser .teaser-in{position:relative;z-index:1;grid-template-columns:1fr}
 @media (max-width:900px){.teaser-shade{background:linear-gradient(180deg,rgba(40,50,28,.55),rgba(40,50,28,.85))}}
+
+/* menu tabs: each tab wears its drink's colour */
+.tabs .tab-coffee{color:#5a3a26}
+.tabs .tab-coffee[aria-selected=true]{background:#3b2416;color:#f7f3ec}
+.tabs .tab-matcha{color:#4f6a2e}
+.tabs .tab-matcha[aria-selected=true]{background:#4f6a2e;color:#fff}
+.tabs .tab-tea{color:#8a5a1f}
+.tabs .tab-tea[aria-selected=true]{background:#8a5a1f;color:#fff}
+.tabs .tab-signature{padding:4px 14px;color:#8a4b2a}
+.tabs .tab-signature[aria-selected=true]{background:#8a4b2a;color:#fff}
+.sig{display:block;width:118px;height:34px;overflow:visible}
+.sig text{font:400 30px Allura,cursive;letter-spacing:0;text-transform:none;fill:currentColor;stroke:currentColor;stroke-width:.6}
+/* writes itself each time the tab is picked */
+.tab-signature[aria-selected=true] .sig text{stroke-dasharray:600;animation:sigWrite 1.8s ease-out both}
+@keyframes sigWrite{0%{stroke-dashoffset:600;fill:transparent}70%{fill:transparent}100%{stroke-dashoffset:0;fill:currentColor}}
+.sr{position:absolute;left:0;top:0;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.tabs .tab-signature{position:relative}
+@media (prefers-reduced-motion:reduce){.tab-signature[aria-selected=true] .sig text{animation:none}}

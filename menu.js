@@ -69,7 +69,9 @@
     const CATS = [['coffee', 'Coffee'], ['signature', 'Signatures'], ['matcha', 'Matcha'], ['tea', 'Tea']];
     const tabs = document.getElementById('menuTabs'), panels = document.getElementById('menuPanels');
     const shot = document.getElementById('menuShot'), cap = document.getElementById('menuCap');
-    tabs.innerHTML = CATS.map(([c, l], i) => `<button role="tab" id="t-${c}" aria-controls="p-${c}" aria-selected="${!i}" ${i ? 'tabindex="-1"' : ''}>${l}</button>`).join('');
+    // Signatures tab is written in a script font that draws itself when picked (see .sig in site.css)
+    const lab = (c, l) => c === 'signature' ? `<span class="sr">${l}</span><svg class="sig" viewBox="0 0 132 36" aria-hidden="true"><text x="66" y="27" text-anchor="middle">${l}</text></svg>` : l;
+    tabs.innerHTML = CATS.map(([c, l], i) => `<button role="tab" id="t-${c}" class="tab-${c}" aria-controls="p-${c}" aria-selected="${!i}" ${i ? 'tabindex="-1"' : ''}>${lab(c, l)}</button>`).join('');
     panels.innerHTML = CATS.map(([c], i) => `<div class="panel${i ? '' : ' on'}" id="p-${c}" role="tabpanel" aria-labelledby="t-${c}">${
       M.filter(m => m.cat === c).map(m => `<div class="item" data-id="${m.id}" tabindex="0">
         <div><b>${esc(m.name)}</b>${m.badge ? `<em class="badge">${m.badge}</em>` : ''}<small>${esc(m.desc.split(/[.:]/)[0])}</small></div>
