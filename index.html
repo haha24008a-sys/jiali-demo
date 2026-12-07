@@ -66,10 +66,8 @@
       <div class="cup-anchor side"></div>
     </div>
     <div class="stage" aria-hidden="true">
-      <svg class="steam" viewBox="0 0 120 160"><path d="M40 150c-16-24 16-38 0-64s14-40 0-70"/><path d="M62 150c-16-24 16-38 0-64s14-40 0-70"/><path d="M84 150c-16-24 16-38 0-64s14-40 0-70"/></svg>
-      <figure class="polar p1" data-depth="0.06"><img src="assets/jiali-05.webp" alt=""><figcaption>a quiet classic</figcaption></figure>
-      <figure class="polar p2" data-depth="0.12"><img src="assets/jiali-39.webp" alt=""><figcaption>latte art horse</figcaption></figure>
-      <figure class="polar p3" data-depth="0.18"><img src="assets/jiali-34.webp" alt=""><figcaption>iced matcha latte</figcaption></figure>
+      <!-- hero clip: Pixabay #307249 (Pixabay Content License); plays once and rests on the finished heart -->
+      <figure class="polar hvid" data-depth="0.06"><video id="heroVid" muted playsinline preload="auto" poster="assets/hero-latte.webp"><source src="assets/hero-latte.mp4" type="video/mp4"></video></figure>
       <div class="cup-anchor narrow"></div>
     </div>
   </div>
@@ -218,6 +216,9 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 addEventListener('load', () => setTimeout(() => {
   document.getElementById('loader').classList.add('done');
   document.body.classList.add('ready');
+  const hv = document.getElementById('heroVid'); // reduced motion: stays on the poster (finished heart)
+  if (hv && !reduce) new IntersectionObserver((es, io) => { if (es[0].isIntersecting) { io.disconnect(); hv.currentTime = 0; hv.play().catch(() => {}); } },
+    { threshold: .5 }).observe(hv); // starts when half of it is on screen (it sits below the text on phones)
 }, reduce || window.__jlArrive ? 0 : 1400));
 
 // hours: Sat closed (not listed by the shop)

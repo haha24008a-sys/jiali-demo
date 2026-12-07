@@ -599,3 +599,8 @@ body .mc{border-color:var(--line)}
 .teaser h2 em{color:#eadfc4}
 .fab{box-shadow:0 0 0 1px rgba(247,243,236,.28),0 10px 30px -10px rgba(0,0,0,.5)}
 .tot .deal-off{color:var(--moss,#56683f);font-weight:700;font-size:.85rem}
+
+/* hero video panel (replaces the three polaroids) */
+.polar.hvid{left:0;right:0;top:7%;bottom:7%;width:auto;height:auto;padding:0;background:#000;border:1px solid rgba(247,243,236,.18)}
+.hvid video{width:100%;height:100%;object-fit:cover;display:block}
+@media (max-width:900px){.polar.hvid{top:0;bottom:0}}
