@@ -148,6 +148,9 @@
 
 <!-- MATCHA TEASER -> matcha.html -->
 <section id="matcha-bar" class="teaser">
+  <!-- background clip: Pexels #8004729 (Pexels license), muted loop; plays only while on screen -->
+  <video class="teaser-bg" id="matchaVid" muted loop playsinline preload="none" poster="assets/matcha-pour.webp" aria-hidden="true"><source src="assets/matcha-pour.mp4" type="video/mp4"></video>
+  <div class="teaser-shade" aria-hidden="true"></div>
   <div class="wrap teaser-in reveal">
     <div>
       <p class="kicker">the matcha bar</p>
@@ -155,9 +158,6 @@
       <p>Magic Matcha, fruit matcha, dirty matcha and how we whisk it. It all lives on its own page.</p>
       <a class="btn main" href="matcha.html">Visit the matcha bar
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-    </div>
-    <div class="teaser-cups" aria-hidden="true">
-      <img src="assets/jiali-27.webp" alt="" loading="lazy"><img src="assets/jiali-03.webp" alt="" loading="lazy"><img src="assets/jiali-21.webp" alt="" loading="lazy">
     </div>
   </div>
 </section>
@@ -216,6 +216,8 @@ addEventListener('load', () => setTimeout(() => {
   document.getElementById('loader').classList.add('done');
   document.body.classList.add('ready');
   const hv = document.getElementById('heroVid'); // reduced motion: stays on the poster (finished heart)
+  const mv = document.getElementById('matchaVid'); // loops only while visible, to save phone battery
+  if (mv && !reduce) new IntersectionObserver(es => { es[0].isIntersecting ? mv.play().catch(() => {}) : mv.pause(); }, { threshold: .25 }).observe(mv);
   if (hv && !reduce) new IntersectionObserver((es, io) => { if (es[0].isIntersecting) { io.disconnect(); hv.currentTime = 0; hv.play().catch(() => {}); } },
     { threshold: .5 }).observe(hv); // starts when half of it is on screen (it sits below the text on phones)
 }, reduce || window.__jlArrive ? 0 : 1400));
