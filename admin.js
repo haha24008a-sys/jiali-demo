@@ -84,7 +84,7 @@
     const H = 220, P = { l: 44, r: 8, t: 22, b: 28 }, iw = W - P.l - P.r, ih = H - P.t - P.b;
     const peak = Math.max(...bins.map(b => b.v)), top = peak > 0 ? peak : 4, bw = iw / bins.length;
     const y = v => P.t + ih - v / top * ih;
-    const ticks = [0, top / 2, top];
+    const ticks = [...new Map([0, top / 2, top].map(v => [fy(v), v])).values()]; // tiny counts: 0, 0.5, 1 would label 1 twice
     const bars = bins.map((b, i) => { const x = P.l + i * bw + 3, w = bw - 6, h = b.v / top * ih, yy = P.t + ih - h, r = Math.min(4, w / 2, h);
       const d = h ? `M${x},${P.t + ih}V${yy + r}Q${x},${yy} ${x + r},${yy}H${x + w - r}Q${x + w},${yy} ${x + w},${yy + r}V${P.t + ih}Z` : '';
       const hi = b.v === peak && peak > 0;
