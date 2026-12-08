@@ -31,30 +31,7 @@
   addEventListener('scroll', prog, { passive: true }); addEventListener('resize', prog); prog();
 
   // ---- border beam (Magic UI BorderBeam), tinted with each product's own colours ----
-  // Sample the card photo: bucket saturated pixels by hue (grey studio backdrop and white cups drop out), keep the two biggest hue groups.
-  const cv = document.createElement('canvas'), cx = cv.getContext('2d', { willReadFrequently: true }), tints = new Map();
-  cv.width = cv.height = 32;
-  const palette = img => {
-    if (tints.has(img.currentSrc)) return tints.get(img.currentSrc);
-    let d; try { cx.clearRect(0, 0, 32, 32); cx.drawImage(img, 0, 0, 32, 32); d = cx.getImageData(0, 0, 32, 32).data; } catch { return null; }
-    const bins = Array.from({ length: 12 }, (_, i) => ({ i, n: 0, r: 0, g: 0, b: 0 }));
-    for (let p = 0; p < d.length; p += 4) {
-      const r = d[p], g = d[p + 1], b = d[p + 2], mx = Math.max(r, g, b), mn = Math.min(r, g, b), c = mx - mn;
-      if (mx < 45 || c / mx < .28) continue;
-      const h = (mx === r ? ((g - b) / c + 6) % 6 : mx === g ? (b - r) / c + 2 : (r - g) / c + 4) * 60;
-      const k = bins[Math.floor(h / 30) % 12]; k.n++; k.r += r; k.g += g; k.b += b;
-    }
-    const top = bins.filter(k => k.n > 3).sort((x, y) => y.n - x.n);
-    const col = (k, dim = 1) => { const r = k.r / k.n, g = k.g / k.n, b = k.b / k.n, f = Math.min(1.3, 235 / Math.max(r, g, b)) * dim; return `rgb(${r * f | 0},${g * f | 0},${b * f | 0})`; };
-    const far = top.find(k => Math.min(Math.abs(k.i - top[0].i), 12 - Math.abs(k.i - top[0].i)) >= 2 && k.n > top[0].n * .08);
-    const out = top.length ? [col(top[0]), far ? col(far) : col(top[0], .62)] : null; // one-colour drinks get a deeper shade of it
-    tints.set(img.currentSrc, out); return out;
-  };
-  const tint = card => {
-    const img = card && card.querySelector('img'); if (!img) return;
-    const go = () => { const t = img.naturalWidth && palette(img); if (t) { card.style.setProperty('--c1', t[0]); card.style.setProperty('--c2', t[1]); } };
-    img.complete ? go() : img.addEventListener('load', go, { once: true });
-  };
+  const tint = window.JL_MENU.tint; // photo colour sampler lives in menu.js
   window.JL_FX.tint = tint;
   const BEAMED = '.menu-photo, .mc, .card';
   document.querySelectorAll(BEAMED).forEach(c => {

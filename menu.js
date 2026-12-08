@@ -64,7 +64,31 @@
   // price of one drink with its options (l = { id, temp, oat, shot, beans })
   const unit = l => { const m = byId[l.id];
     return m[l.temp] + (l.oat ? (m.oat === 2 ? 1 : .5) : 0) + (l.shot ? 1 : 0) + (l.beans === 'so' && m.beans === 'paid' ? .5 : 0); };
-  window.JL_MENU = { items: M, byId, esc, imgTag, photo, unit };
+  // Sample a card photo: bucket saturated pixels by hue (grey studio backdrop and white cups drop out), keep the two biggest hue groups.
+  const cv = document.createElement('canvas'), cx = cv.getContext('2d', { willReadFrequently: true }), tints = new Map();
+  cv.width = cv.height = 32;
+  const palette = img => {
+    if (tints.has(img.currentSrc)) return tints.get(img.currentSrc);
+    let d; try { cx.clearRect(0, 0, 32, 32); cx.drawImage(img, 0, 0, 32, 32); d = cx.getImageData(0, 0, 32, 32).data; } catch { return null; }
+    const bins = Array.from({ length: 12 }, (_, i) => ({ i, n: 0, r: 0, g: 0, b: 0 }));
+    for (let p = 0; p < d.length; p += 4) {
+      const r = d[p], g = d[p + 1], b = d[p + 2], mx = Math.max(r, g, b), mn = Math.min(r, g, b), c = mx - mn;
+      if (mx < 45 || c / mx < .28) continue;
+      const h = (mx === r ? ((g - b) / c + 6) % 6 : mx === g ? (b - r) / c + 2 : (r - g) / c + 4) * 60;
+      const k = bins[Math.floor(h / 30) % 12]; k.n++; k.r += r; k.g += g; k.b += b;
+    }
+    const top = bins.filter(k => k.n > 3).sort((x, y) => y.n - x.n);
+    const col = (k, dim = 1) => { const r = k.r / k.n, g = k.g / k.n, b = k.b / k.n, f = Math.min(1.3, 235 / Math.max(r, g, b)) * dim; return `rgb(${r * f | 0},${g * f | 0},${b * f | 0})`; };
+    const far = top.find(k => Math.min(Math.abs(k.i - top[0].i), 12 - Math.abs(k.i - top[0].i)) >= 2 && k.n > top[0].n * .08);
+    const out = top.length ? [col(top[0]), far ? col(far) : col(top[0], .62)] : null; // one-colour drinks get a deeper shade of it
+    tints.set(img.currentSrc, out); return out;
+  };
+  const tint = card => {
+    const img = card && card.querySelector('img'); if (!img) return;
+    const go = () => { const t = img.naturalWidth && palette(img); if (t) { card.style.setProperty('--c1', t[0]); card.style.setProperty('--c2', t[1]); } };
+    img.complete ? go() : img.addEventListener('load', go, { once: true });
+  };
+  window.JL_MENU = { items: M, byId, esc, imgTag, photo, unit, tint };
 
   // ---------- shop: category pills + product cards (home carousel, menu page grid) ----------
   const shop = document.getElementById('shop');
@@ -101,7 +125,7 @@
       const c = e.target.closest('.pc-c'); if (c) { const o = c.closest('.pc').querySelector('.pc-o'), on = o.hidden;
         o.hidden = !on; c.setAttribute('aria-expanded', on); c.closest('.pc').classList.toggle('open', on); return; }
       const b = e.target.closest('[data-o]'); if (!b) return; const el = b.closest('.pc'), add = el.querySelector('.pc-a');
-      if (b.dataset.o === 'temp') { el.dataset.temp = b.dataset.v; el.querySelector('figure').innerHTML = imgTag(byId[el.dataset.id], b.dataset.v); }
+      if (b.dataset.o === 'temp') { el.dataset.temp = b.dataset.v; el.querySelector('figure').innerHTML = imgTag(byId[el.dataset.id], b.dataset.v); tint(el); }
       else { const st = JSON.parse(add.dataset.opts); st[b.dataset.o] = b.dataset.v; add.dataset.opts = JSON.stringify(st); }
       sync(el); });
     // carousel dots (home): one per screenful of cards
@@ -112,8 +136,15 @@
     addEventListener('resize', paintDots);
     const pick = c => { const [cat, , test, temp] = CATS.find(x => x[0] === c) || CATS[0];
       pills.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.cat === cat));
-      list.innerHTML = M.filter(test).map(m => card(m, temp, cat)).join(''); list.querySelectorAll('.pc').forEach(el => el.querySelector('.pc-o') && sync(el));
+      list.innerHTML = M.filter(test).map(m => card(m, temp, cat)).join(''); list.querySelectorAll('.pc').forEach(el => { tint(el); el.querySelector('.pc-o') && sync(el); });
       list.scrollLeft = 0; paintDots(); };
+    // 3D tilt toward the cursor (mouse/trackpad only, motion allowed)
+    if (matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)').matches) {
+      list.addEventListener('pointermove', e => { const c = e.target.closest('.pc'); if (!c) return;
+        const r = c.getBoundingClientRect(), px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
+        c.classList.add('tilting'); c.style.transform = `perspective(900px) rotateX(${(.5 - py) * 8}deg) rotateY(${(px - .5) * 10}deg)`; });
+      list.addEventListener('pointerout', e => { const c = e.target.closest('.pc'); if (c && !c.contains(e.relatedTarget)) { c.style.transform = ''; c.classList.remove('tilting'); } });
+    }
     pills.addEventListener('click', e => { const b = e.target.closest('[data-cat]'); if (b) { pick(b.dataset.cat); if (shop.classList.contains('grid')) history.replaceState(null, '', '#' + b.dataset.cat); } });
     pick(CATS.some(x => x[0] === location.hash.slice(1)) ? location.hash.slice(1) : 'hot');
     console.assert(CATS.every(([, , t]) => M.some(t)), 'shop: an empty category');
