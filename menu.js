@@ -61,46 +61,62 @@
   const pr = n => n === undefined ? '–' : (n % 1 ? n.toFixed(2).replace(/0$/, '') : n);
   const photo = (m, t) => m.img[t] || m.img.iced || m.img.hot;
   const imgTag = (m, t, extra = '') => `<img src="${photo(m, t)}" alt="${esc(m.name)}" loading="lazy" ${extra} onerror="this.onerror=null;this.src='assets/${m.fb}.webp'">`;
-  window.JL_MENU = { items: M, byId, esc, imgTag, photo };
+  // price of one drink with its options (l = { id, temp, oat, shot, beans })
+  const unit = l => { const m = byId[l.id];
+    return m[l.temp] + (l.oat ? (m.oat === 2 ? 1 : .5) : 0) + (l.shot ? 1 : 0) + (l.beans === 'so' && m.beans === 'paid' ? .5 : 0); };
+  window.JL_MENU = { items: M, byId, esc, imgTag, photo, unit };
 
-  // ---------- home page menu board ----------
-  const board = document.getElementById('menuBoard');
-  if (board) {
-    const CATS = [['coffee', 'Coffee'], ['signature', 'Signatures'], ['matcha', 'Matcha'], ['tea', 'Tea']];
-    const tabs = document.getElementById('menuTabs'), panels = document.getElementById('menuPanels');
-    const shot = document.getElementById('menuShot'), cap = document.getElementById('menuCap');
-    // Signatures tab is written in a script font that draws itself when picked (see .sig in site.css)
-    const lab = (c, l) => c === 'signature' ? `<span class="sr">${l}</span><svg class="sig" viewBox="0 0 132 36" aria-hidden="true"><text x="66" y="27" text-anchor="middle">${l}</text></svg>` : l;
-    tabs.innerHTML = CATS.map(([c, l], i) => `<button role="tab" id="t-${c}" class="tab-${c}" aria-controls="p-${c}" aria-selected="${!i}" ${i ? 'tabindex="-1"' : ''}>${lab(c, l)}</button>`).join('');
-    panels.innerHTML = CATS.map(([c], i) => `<div class="panel${i ? '' : ' on'}" id="p-${c}" role="tabpanel" aria-labelledby="t-${c}">${
-      M.filter(m => m.cat === c).map(m => `<div class="item" data-id="${m.id}" tabindex="0">
-        <div><b>${esc(m.name)}</b>${m.badge ? `<em class="badge">${m.badge}</em>` : ''}<small>${esc(m.desc.split(/[.:]/)[0])}</small></div>
-        <span class="dots"></span><span class="pr${m.hot === undefined ? ' na' : ''}">${pr(m.hot)}</span><span class="pr${m.iced === undefined ? ' na' : ''}">${pr(m.iced)}</span>
-        <button class="add" type="button" data-add="${m.id}" aria-label="Add ${esc(m.name)} to order">+</button></div>`).join('')}</div>`).join('');
-    let shown = '', temp = 'iced';
-    // photo card: picture, description, hot/iced switch, price and an add-to-order button
-    const paint = m => {
-      shot.innerHTML = imgTag(m, temp); if (window.JL_FX) { window.JL_FX.skel(shot); window.JL_FX.tint && window.JL_FX.tint(shot.closest('.menu-photo')); }
-      const both = m.hot !== undefined && m.iced !== undefined;
-      cap.innerHTML = `<b>${esc(m.name)}</b><span>${esc(m.desc)}</span>
-        <span class="cap-buy">${both ? `<span class="seg" role="group" aria-label="Hot or iced">${['hot', 'iced'].map(t => `<button type="button" data-ctemp="${t}" aria-pressed="${t === temp}">${t}</button>`).join('')}</span>` : `<span class="only">${temp}</span>`}
-          <b class="cap-price">$${m[temp].toFixed(2)}</b>
-          <button class="btn main sm" type="button" data-add="${m.id}" data-temp="${temp}">Add to order</button></span>`; };
-    const show = id => { if (id === shown) return; shown = id; const m = byId[id];
-      if (m[temp] === undefined) temp = m.iced !== undefined ? 'iced' : 'hot';
-      shot.classList.add('swap'); setTimeout(() => { paint(m); shot.classList.remove('swap'); }, 180); };
-    cap.addEventListener('click', e => { const b = e.target.closest('[data-ctemp]'); if (!b) return;
-      temp = b.dataset.ctemp; paint(byId[shown]); cap.querySelector(`[data-ctemp="${temp}"]`).focus(); });
-    panels.addEventListener('mouseover', e => { const r = e.target.closest('.item'); r && show(r.dataset.id); });
-    panels.addEventListener('focusin', e => { const r = e.target.closest('.item'); r && show(r.dataset.id); });
-    const tb = [...tabs.children];
-    const pick = t => { window.JL_SCENE && JL_SCENE(t.id.slice(2)); tb.forEach(x => { const on = x === t; x.setAttribute('aria-selected', on); x.tabIndex = on ? 0 : -1;
-      document.getElementById(x.getAttribute('aria-controls')).classList.toggle('on', on); });
-      show(document.querySelector(`#${t.getAttribute('aria-controls')} .item`).dataset.id); };
-    tb.forEach((t, i) => { t.onclick = () => pick(t);
-      t.onkeydown = e => { const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (d) { const n = tb[(i + d + tb.length) % tb.length]; pick(n); n.focus(); } }; });
-    window.JL_SCENE && JL_SCENE('coffee');
-    show('latte');
+  // ---------- shop: category pills + product cards (home carousel, menu page grid) ----------
+  const shop = document.getElementById('shop');
+  if (shop) {
+    const CATS = [['hot', 'Hot Classic', m => m.cat === 'coffee' && m.hot !== undefined, 'hot'],
+      ['iced', 'Iced Classic', m => m.cat === 'coffee' && m.iced !== undefined, 'iced'],
+      ['signature', 'Iced Signature', m => m.cat === 'signature', 'iced'],
+      ['matcha', 'Matcha Series', m => m.cat === 'matcha', 'iced'],
+      ['tea', 'Tea Series', m => m.cat === 'tea', 'iced'],
+      ['deal', 'Deals', m => m.cat === 'deal', 'iced']];
+    const pills = shop.querySelector('.pills'), list = shop.querySelector('.cards'), dots = shop.querySelector('.dots');
+    pills.innerHTML = CATS.map(([c, l]) => `<button type="button" data-cat="${c}" aria-pressed="false">${l}</button>`).join('');
+    const money = n => 'S$' + n.toFixed(2);
+    const grp = (k, label, opts) => `<div class="og"><span>${label}</span><div>${opts.map(([v, t]) => `<button type="button" data-o="${k}" data-v="${v}">${t}</button>`).join('')}</div></div>`;
+    const card = (m, temp, cat) => { const both = m.hot !== undefined && m.iced !== undefined && cat !== 'hot' && cat !== 'iced'; // classic tabs already fix hot/iced
+      const og = [both && grp('temp', 'Temperature', [['hot', 'Hot'], ['iced', 'Iced']]),
+        m.oat && grp('oat', 'Milk preference', [['', 'Regular milk'], ['1', `Oat milk +$${m.oat === 2 ? '1' : '0.50'}`]]),
+        m.shot && grp('shot', 'Caffeine boost', [['', 'Standard'], ['1', 'Extra shot +$1']]),
+        m.beans && grp('beans', 'Beans', [['', 'House blend'], ['so', `SO-Colombia${m.beans === 'paid' ? ' +$0.50' : ''}`]]),
+        m.sugar && grp('sugar', 'Sweetness', m.sugar.map(x => [x, x[0].toUpperCase() + x.slice(1)]))].filter(Boolean).join('');
+      return `<article class="pc" data-id="${m.id}" data-temp="${temp}">
+        <figure>${imgTag(m, temp)}</figure>
+        <h3>${esc(m.name)}${m.badge ? ` <em>${m.badge}</em>` : ''}</h3><p>${esc(m.desc)}</p>
+        <div class="pc-f"><span class="pc-p">${money(m[temp])}</span>
+          ${og ? `<button type="button" class="pc-c" aria-expanded="false">Customise</button>` : ''}
+          <button type="button" class="pc-a" data-add="${m.id}" data-temp="${temp}" data-opts="{}" aria-label="Add ${esc(m.name)} to cart">+</button></div>
+        ${og ? `<div class="pc-o" hidden>${og}</div>` : ''}</article>`; };
+    // a card's Customise picks: sync pressed buttons, price, photo and what its + button adds
+    const sync = el => { const m = byId[el.dataset.id], st = JSON.parse(el.querySelector('.pc-a').dataset.opts), temp = el.dataset.temp;
+      el.querySelectorAll('[data-o]').forEach(b => b.setAttribute('aria-pressed', (b.dataset.o === 'temp' ? temp : st[b.dataset.o] || (b.dataset.o === 'sugar' ? 'normal' : '')) === b.dataset.v));
+      el.querySelector('.pc-p').textContent = money(unit({ id: m.id, temp, ...st }));
+      Object.assign(el.querySelector('.pc-a').dataset, { temp }); };
+    list.addEventListener('click', e => {
+      const c = e.target.closest('.pc-c'); if (c) { const o = c.closest('.pc').querySelector('.pc-o'), on = o.hidden;
+        o.hidden = !on; c.setAttribute('aria-expanded', on); c.closest('.pc').classList.toggle('open', on); return; }
+      const b = e.target.closest('[data-o]'); if (!b) return; const el = b.closest('.pc'), add = el.querySelector('.pc-a');
+      if (b.dataset.o === 'temp') { el.dataset.temp = b.dataset.v; el.querySelector('figure').innerHTML = imgTag(byId[el.dataset.id], b.dataset.v); }
+      else { const st = JSON.parse(add.dataset.opts); st[b.dataset.o] = b.dataset.v; add.dataset.opts = JSON.stringify(st); }
+      sync(el); });
+    // carousel dots (home): one per screenful of cards
+    const paintDots = () => { if (!dots) return; const n = Math.max(1, Math.ceil(list.scrollWidth / list.clientWidth - .05)), i = Math.round(list.scrollLeft / list.clientWidth);
+      dots.innerHTML = n < 2 ? '' : Array.from({ length: n }, (_, k) => `<button type="button" aria-label="Page ${k + 1} of ${n}" aria-current="${k === i}"></button>`).join(''); };
+    dots && dots.addEventListener('click', e => { const k = [...dots.children].indexOf(e.target); if (k >= 0) list.scrollTo({ left: k * list.clientWidth, behavior: 'smooth' }); });
+    let raf; list.addEventListener('scroll', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(paintDots); }, { passive: true });
+    addEventListener('resize', paintDots);
+    const pick = c => { const [cat, , test, temp] = CATS.find(x => x[0] === c) || CATS[0];
+      pills.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.cat === cat));
+      list.innerHTML = M.filter(test).map(m => card(m, temp, cat)).join(''); list.querySelectorAll('.pc').forEach(el => el.querySelector('.pc-o') && sync(el));
+      list.scrollLeft = 0; paintDots(); };
+    pills.addEventListener('click', e => { const b = e.target.closest('[data-cat]'); if (b) { pick(b.dataset.cat); if (shop.classList.contains('grid')) history.replaceState(null, '', '#' + b.dataset.cat); } });
+    pick(CATS.some(x => x[0] === location.hash.slice(1)) ? location.hash.slice(1) : 'hot');
+    console.assert(CATS.every(([, , t]) => M.some(t)), 'shop: an empty category');
   }
 
   // ---------- matcha page cards ----------

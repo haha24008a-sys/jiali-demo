@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Menu · Jia Li Coffee Roaster</title>
+<meta name="description" content="Everything we make: coffee, signatures, matcha and tea. Order for pickup in Yew Tee.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="jl.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top solid" id="top">
+  <button class="burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="nav"><i></i><i></i><i></i></button>
+  <a class="mark" href="index.html">Jia Li Coffee Roaster</a>
+  <a class="me" href="orders.html" aria-label="My orders"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></a>
+</header>
+<nav class="nav" id="nav" aria-label="Main" hidden>
+  <a href="index.html">Home</a><a href="menu.html" aria-current="page">Menu</a><a href="index.html#story">Our story</a><a href="index.html#beans">Our beans</a><a href="index.html#visit">Visit us</a><a href="orders.html">My orders</a>
+</nav>
+
+<main id="main" class="page">
+  <section class="sec grid" id="shop" aria-labelledby="menuT">
+    <div class="wrap">
+      <h1 id="menuT">Everything we make.</h1>
+      <p class="lede">Pick a drink, customise it, and pick it up at our home café in Yew Tee.</p>
+      <div class="pills" role="group" aria-label="Drink categories"></div>
+      <div class="cards"></div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot"><span>Jia Li Coffee Roaster</span><span>Yew Tee, Singapore</span></footer>
+
+<script src="menu.js"></script>
+<script src="db.js"></script>
+<script src="order.js"></script>
+<script src="jl.js"></script>
+</body>
+</html>

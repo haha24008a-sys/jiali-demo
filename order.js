@@ -1,13 +1,13 @@
 // Pickup ordering: "Add" buttons (rendered by menu.js), a cart drawer, checkout sends the order to Jia Li's WhatsApp.
 (() => {
-  const { byId, esc } = window.JL_MENU;
+  const { byId, esc, unit } = window.JL_MENU;
   const WA = '6588384738';
   // PayNow receiver. shortcut: assumes her PayNow is on the WhatsApp number; confirm with Jia Li (or switch to her UEN, type 2) before real use.
   const PAYNOW = { type: 0, id: '+6588384738', show: '8838 4738', name: 'Jia Li Coffee Roaster' };
   // index = getDay(), minutes from midnight; Saturday not listed by the shop
   const HOURS = [[540, 1050], [1140, 1320], [1140, 1320], [1140, 1320], [1140, 1320], [1140, 1320], null];
   const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-  const money = n => '$' + n.toFixed(2);
+  const money = n => 'S$' + n.toFixed(2);
   const fmt = m => { const h = Math.floor(m / 60), mm = m % 60; return `${(h % 12) || 12}:${String(mm).padStart(2, '0')}${h >= 12 ? 'pm' : 'am'}`; };
 
   // ---- cart state (kept across both pages) ----
@@ -15,8 +15,6 @@
   try { cart = JSON.parse(localStorage.getItem('jiali-cart')) || []; } catch { cart = []; }
   cart = cart.filter(l => l && byId[l.id] && l.qty > 0); // drops lines from older versions / removed drinks
   const save = () => localStorage.setItem('jiali-cart', JSON.stringify(cart));
-  const unit = l => { const m = byId[l.id];
-    return m[l.temp] + (l.oat ? (m.oat === 2 ? 1 : .5) : 0) + (l.shot ? 1 : 0) + (l.beans === 'so' && m.beans === 'paid' ? .5 : 0); };
   const desc = l => { const m = byId[l.id], bits = [];
     if (m.hot !== undefined && m.iced !== undefined) bits.push(l.temp);
     if (l.oat) bits.push(m.oat === 2 ? 'oat milk x2' : 'oat milk');
@@ -40,8 +38,8 @@
   </button>
   <div class="scrim" id="scrim" hidden></div>
   <aside class="cart" id="cart" role="dialog" aria-modal="true" aria-labelledby="cartT" hidden>
-    <div class="cart-h"><h2 id="cartT">Your order</h2><button class="cx" id="cartX" type="button" aria-label="Close order">✕</button></div>
-    <p class="cart-sub">Pick up at Blk 616 CCK St 62 #06-267. We confirm every order on WhatsApp.</p>
+    <div class="cart-h"><h2 id="cartT">Your cart</h2><button class="cx" id="cartX" type="button" aria-label="Close order">✕</button></div>
+    <p class="cart-sub">Pick up at Blk 616 CCK St 62 #06-267.</p>
     <ul class="lines" id="lines"></ul>
     <div class="empty" id="empty">Nothing here yet. Tap <b>+</b> next to a drink on the menu.</div>
     <button class="btn ghosty repeat" id="repeat" type="button" hidden></button>
@@ -54,31 +52,29 @@
       <select id="coTime" name="time"></select>
       <label for="coNote">Notes <small>(less ice, allergies…)</small></label>
       <textarea id="coNote" name="note" rows="2" maxlength="300"></textarea>
-      <button class="btn main send" type="submit">Send order on WhatsApp</button>
-      <p class="fine">No payment online. Pay when you collect.</p>
+      <button class="btn main send" type="submit">Checkout</button>
+      <p class="fine">Pay by PayNow after checkout, or when you collect.</p>
     </form>
     <div class="sent" id="sent" hidden>
-      <svg class="tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m7.5 12.5 3 3 6-6.5"/></svg>
+      <div class="pay">
+        <p class="pay-k">Scan to pay · PayNow</p>
+        <img id="payQr" width="200" height="200" alt="">
+        <b class="pay-amt" id="payAmt"></b>
+        <p id="paySaveP"><a class="btn ghosty sm" id="paySave" download="jiali-paynow.png">Save QR code</a></p>
+        <p class="fine">Or PayNow to <b>${PAYNOW.show}</b> (${PAYNOW.name}). Show your payment screen when you collect.</p>
+      </div>
       <h3 id="sentT" tabindex="-1">Thank you for ordering!</h3>
-      <p>Your order is ready to go in WhatsApp. <b>Tap Send there</b> so it reaches Jia Li. Didn't open? <a id="sentLink" target="_blank" rel="noopener">Tap here</a>.</p>
+      <p id="sentMsg"></p>
+      <p><a id="sentLink" class="walink" target="_blank" rel="noopener">Send this order on WhatsApp</a></p>
       <ul class="rcpt" id="rcpt"></ul>
       <dl class="info">
         <dt>Pickup</dt><dd id="sentTime"></dd>
         <dt>Where</dt><dd>Blk 616 Choa Chu Kang St 62, #06-267 · <a href="https://www.google.com/maps/dir/?api=1&amp;destination=Blk+616+Choa+Chu+Kang+Street+62+Singapore+680616" target="_blank" rel="noopener">Directions</a></dd>
-        <dt>Payment</dt><dd>PayNow below, or pay when you collect.</dd>
-        <dt>Confirm</dt><dd>Jia Li replies on WhatsApp to confirm your time. Need a change? Just reply to her there.</dd>
       </dl>
-      <div class="pay">
-        <h4>Pay now with PayNow</h4>
-        <img id="payQr" width="200" height="200" alt="">
-        <p>Scan with any bank app. The amount (<b id="payAmt"></b>) is filled in for you.</p>
-        <p id="paySaveP">Ordering on this phone? <a id="paySave" download="jiali-paynow.png">Save the QR</a>, then pick it from your bank app's scanner.</p>
-        <p>Or PayNow to <b>${PAYNOW.show}</b> (${PAYNOW.name}).</p>
-        <p class="fine">After paying, send Jia Li the screenshot on WhatsApp.</p>
-      </div>
       <p class="again-q"><b>Want to order again?</b></p>
       <div class="again"><button class="btn main" id="same" type="button">Order the same again</button>
         <button class="btn ghosty" id="clear" type="button">Start a new order</button></div>
+      <p class="fine"><a href="orders.html">See my orders</a></p>
     </div>
   </aside>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>`);
@@ -144,11 +140,15 @@
 
   const toast = msg => { const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2600); };
 
-  const add = (id, want) => {
+  // o = options picked on a menu card's Customise panel: { oat, shot, beans: 'so', sugar }
+  const add = (id, want, o = {}) => {
     const m = byId[id]; if (!m) return;
     const temp = want && m[want] !== undefined ? want : m.iced !== undefined ? 'iced' : 'hot';
-    const hit = cart.find(l => l.id === id && l.temp === temp && !l.oat && !l.shot && l.beans !== 'so' && (!l.sugar || l.sugar === 'normal'));
-    hit ? hit.qty++ : cart.push({ id, temp, qty: 1, sugar: m.sugar ? 'normal' : undefined });
+    const line = { id, temp, qty: 1, oat: !!(m.oat && o.oat), shot: !!(m.shot && o.shot), beans: m.beans && o.beans === 'so' ? 'so' : undefined,
+      sugar: m.sugar ? (m.sugar.includes(o.sugar) ? o.sugar : 'normal') : undefined };
+    const hit = cart.find(l => l.id === id && l.temp === temp && !!l.oat === line.oat && !!l.shot === line.shot
+      && (l.beans === 'so') === (line.beans === 'so') && (l.sugar || 'normal') === (line.sugar || 'normal'));
+    hit ? hit.qty++ : cart.push(line);
     $('sent').hidden = true; render(); toast(`${m.name} added · ${cart.reduce((s, l) => s + l.qty, 0)} in your order`);
     fab.classList.remove('bump'); void fab.offsetWidth; fab.classList.add('bump');
   };
@@ -164,7 +164,9 @@
     setTimeout(() => { cartEl.hidden = scrim.hidden = true; }, 300); opener && opener.focus(); };
 
   document.addEventListener('click', e => {
-    const a = e.target.closest('[data-add]'); if (a) { e.stopPropagation(); added(a); return add(a.dataset.add, a.dataset.temp); }
+    const a = e.target.closest('[data-add]'); if (a) { e.stopPropagation(); added(a);
+      let o = {}; try { o = JSON.parse(a.dataset.opts || '{}'); } catch { o = {}; }
+      return add(a.dataset.add, a.dataset.temp, o); }
     const oc = e.target.closest('[data-open-cart]');
     if (oc && (cart.length || !oc.hash)) { e.preventDefault(); open(); } // empty cart + link: go to the menu instead
   });
@@ -189,45 +191,56 @@
     const back = lines.querySelector(`[data-i="${e.target.dataset.i}"][data-k="${k}"]`); back && back.focus(); });
 
   $('coTime').addEventListener('change', render);
-  $('co').addEventListener('submit', e => {
+  $('co').addEventListener('submit', async e => {
     e.preventDefault();
+    const btn = $('co').querySelector('.send'); if (btn.disabled) return;
     const name = $('coName').value.trim();
     $('coNameErr').textContent = name ? '' : 'Please add your name so we know whose drinks these are.';
     $('coName').setAttribute('aria-invalid', !name); if (!name) return $('coName').focus();
-    const d = off(), total = sub() - d;
+    const d = off(), total = sub() - d, when = $('coTime').selectedOptions[0].textContent;
     const msg = ['Hi Jia Li! I would like to order for pickup:', '',
       ...cart.map(l => { const d = desc(l); return `${l.qty}x ${byId[l.id].name}${d ? ` (${d})` : ''} ${money(unit(l) * l.qty)}`; }), '',
-      ...(d ? [`${OFF_LABEL}: -${money(d)}`] : []), `Total: ${money(total)}`, `Name: ${name}`, `Pickup: ${$('coTime').selectedOptions[0].textContent}`,
+      ...(d ? [`${OFF_LABEL}: -${money(d)}`] : []), `Total: ${money(total)}`, `Name: ${name}`, `Pickup: ${when}`,
       ...($('coNote').value.trim() ? [`Notes: ${$('coNote').value.trim()}`] : [])].join('\n');
-    const url = `https://wa.me/${WA}?text=${encodeURIComponent(msg)}`;
-    logOrder(name, total);
-    $('sentLink').href = url; window.open(url, '_blank', 'noopener');
-    // thank-you screen: receipt + pickup info, then the cart empties (the order lives on in `last`)
-    last = { cart: cart.map(l => ({ ...l })), name };
-    localStorage.setItem('jiali-last', JSON.stringify(last)); localStorage.setItem('jiali-name', name);
-    $('sentT').textContent = `Thank you for ordering, ${name}!`;
-    $('rcpt').innerHTML = cart.map(l => { const d = desc(l);
+    const rcpt = cart.map(l => { const d = desc(l);
       return `<li><span>${l.qty}x ${esc(byId[l.id].name)}${d ? ` <small>${esc(d)}</small>` : ''}</span><span>${money(unit(l) * l.qty)}</span></li>`; }).join('')
       + (d ? `<li><span>${OFF_LABEL}</span><span>−${money(d)}</span></li>` : '')
       + `<li class="sum"><span>Total</span><span>${money(total)}</span></li>`;
-    $('sentTime').textContent = $('coTime').selectedOptions[0].textContent;
+    const snap = cart.map(l => ({ ...l }));
+    btn.disabled = true; btn.textContent = 'Processing…';
+    const saved = await logOrder(name, total);
+    btn.disabled = false; btn.textContent = 'Checkout';
+    $('sentLink').href = `https://wa.me/${WA}?text=${encodeURIComponent(msg)}`;
+    $('sentLink').classList.toggle('must', !saved);
+    $('sentMsg').textContent = saved ? 'Your order is in. Jia Li can see it now and will have it ready for pickup.'
+      : 'We could not reach our order system. Please tap below to send your order on WhatsApp.';
+    // thank-you screen: PayNow, receipt + pickup info, then the cart empties (the order lives on in `last` and My Orders)
+    last = { cart: snap, name };
+    localStorage.setItem('jiali-last', JSON.stringify(last)); localStorage.setItem('jiali-name', name);
+    let mine = []; try { mine = JSON.parse(localStorage.getItem('jiali-mine')) || []; } catch { mine = []; }
+    mine.unshift({ at: Date.now(), name, when, total, saved, items: snap.map(l => ({ n: `${l.qty}x ${byId[l.id].name}`, d: desc(l), p: unit(l) * l.qty })) });
+    localStorage.setItem('jiali-mine', JSON.stringify(mine.slice(0, 20)));
+    $('sentT').textContent = `Thank you for ordering, ${name}!`;
+    $('rcpt').innerHTML = rcpt; $('sentTime').textContent = when;
     payQr(total, name);
-    cart = []; $('coNote').value = ''; $('sent').hidden = false; render(); $('sentT').focus();
+    cart = [];
+    $('coNote').value = ''; $('sent').hidden = false; render(); $('sentT').focus();
   });
   // also save the order to Supabase for the staff dashboard (admin.html). WhatsApp stays the confirmation,
   // so if this save fails the order still reaches Jia Li; we only log it.
+  // resolves true when the order reached the dashboard
   const logOrder = (name, total) => {
-    const db = window.JL_DB; if (!db) return;
+    const db = window.JL_DB; if (!db) return Promise.resolve(false);
     const [day, min] = ($('coTime').value || '').split('|');
     const row = { name: name.slice(0, 60), total: Math.round(total * 100) / 100, note: $('coNote').value.trim().slice(0, 300) || null,
       day: day || new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Singapore' }), pickup: min ? +min : null,
       items: cart.map(l => { const d = desc(l).split(', ').filter(Boolean), m = byId[l.id];
         return { id: l.id, qty: l.qty, price: unit(l), temp: m.hot !== undefined && m.iced !== undefined ? l.temp : '', opts: d.filter(x => x !== l.temp) }; }) };
-    fetch(`${db.url}/rest/v1/orders`, { method: 'POST', keepalive: true,
+    return fetch(`${db.url}/rest/v1/orders`, { method: 'POST', keepalive: true,
       headers: { apikey: db.key, Authorization: `Bearer ${db.key}`, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
       body: JSON.stringify(row) })
-      .then(r => { if (!r.ok) r.text().then(t => console.warn('Order not saved to dashboard:', r.status, t)); })
-      .catch(err => console.warn('Order not saved to dashboard:', err));
+      .then(r => { if (!r.ok) r.text().then(t => console.warn('Order not saved to dashboard:', r.status, t)); return r.ok; })
+      .catch(err => { console.warn('Order not saved to dashboard:', err); return false; });
   };
   const again = () => { cart = last.cart.map(l => ({ ...l })); $('sent').hidden = true; render(); $('coName').focus(); };
   $('same').onclick = again; $('repeat').onclick = again;
