@@ -50,8 +50,13 @@ button{font:inherit;color:inherit;cursor:pointer}
 .pills button{flex:none;border:1px solid var(--line);background:none;border-radius:999px;padding:10px 18px;font:600 10.5px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--muted);transition:.2s}
 .pills button:hover{border-color:var(--ink);color:var(--ink)}
 .pills [aria-pressed=true]{background:var(--rust);border-color:var(--rust);color:#fff}
-.rail{display:grid;grid-auto-flow:column;grid-auto-columns:clamp(232px,23vw,286px);gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;
-  padding:4px max(5vw,calc((100vw - 1180px)/2 + 5vw)) 18px;scroll-padding:0 max(5vw,calc((100vw - 1180px)/2 + 5vw));align-items:start}
+/* carousel: a whole number of cards fits the content width (no half-cut card), except phones, which peek the next one; extra block padding so the hover glow isn't clipped */
+.picks{container-type:inline-size}
+.rail{--pad:max(5cqw,calc((100cqw - 1180px)/2 + 5cqw));--n:4;display:grid;grid-auto-flow:column;grid-auto-columns:calc((100cqw - 2*var(--pad) - (var(--n) - 1)*20px)/var(--n));gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;
+  padding:28px 20px 40px;margin:-24px calc(var(--pad) - 20px) -22px;scroll-padding:0 20px;align-items:start} /* 20px side padding = gap, so the next card starts exactly at the clip edge */
+@container (max-width:1000px){.rail{--n:3}}
+@container (max-width:760px){.rail{--n:2}}
+@container (max-width:520px){.rail{--n:1.25}}
 .rail::-webkit-scrollbar{display:none}
 .rail .pc{scroll-snap-align:start}
 .grid .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:22px;align-items:start}
