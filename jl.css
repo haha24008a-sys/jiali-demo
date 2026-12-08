@@ -66,7 +66,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 
 .pc{background:var(--card);border:1px solid color-mix(in srgb,var(--c1,var(--line)) 35%,var(--line));border-radius:18px;padding:12px 12px 14px;display:flex;flex-direction:column;transition:transform .6s var(--ease),border-color .25s,box-shadow .3s;will-change:transform}
 /* glow outline in the drink's own colour (--c1/--c2 sampled from its photo by menu.js) */
-.pc:hover,.pc.open,.pc:focus-within{border-color:var(--c1,#cdbfae);box-shadow:0 0 0 1px var(--c1,#cdbfae),0 0 22px -2px var(--c1,transparent),0 0 46px -10px var(--c2,transparent),0 18px 36px -20px rgba(42,33,28,.4)}
+.pc:hover,.pc.open,.pc:focus-within,.pc.tilting{border-color:var(--c1,#cdbfae);box-shadow:0 0 0 1px var(--c1,#cdbfae),0 0 22px -2px var(--c1,transparent),0 0 46px -10px var(--c2,transparent),0 18px 36px -20px rgba(42,33,28,.4)}
 .pc.tilting{transition:transform .08s linear,border-color .25s,box-shadow .3s}
 .pc figure{margin:0;aspect-ratio:4/3;border-radius:12px;overflow:hidden;background:#eee9e2;transition:transform .5s var(--ease),box-shadow .5s}
 .pc figure img{width:100%;height:100%;object-fit:cover;transition:transform .6s var(--ease)}

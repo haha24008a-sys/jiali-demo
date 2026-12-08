@@ -144,6 +144,11 @@
         const r = c.getBoundingClientRect(), px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
         c.classList.add('tilting'); c.style.transform = `perspective(900px) rotateX(${(.5 - py) * 8}deg) rotateY(${(px - .5) * 10}deg)`; });
       list.addEventListener('pointerout', e => { const c = e.target.closest('.pc'); if (c && !c.contains(e.relatedTarget)) { c.style.transform = ''; c.classList.remove('tilting'); } });
+    } else if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      // touch: the tapped card tilts slightly and its photo pops, until another card is tapped
+      list.addEventListener('pointerdown', e => { const c = e.target.closest('.pc'); if (!c || c.classList.contains('tilting')) return;
+        list.querySelectorAll('.tilting').forEach(x => { x.classList.remove('tilting'); x.style.transform = ''; });
+        c.classList.add('tilting'); c.style.transform = 'perspective(900px) rotateX(4deg) rotateY(-5deg)'; });
     }
     pills.addEventListener('click', e => { const b = e.target.closest('[data-cat]'); if (b) { pick(b.dataset.cat); if (shop.classList.contains('grid')) history.replaceState(null, '', '#' + b.dataset.cat); } });
     pick(CATS.some(x => x[0] === location.hash.slice(1)) ? location.hash.slice(1) : 'hot');
