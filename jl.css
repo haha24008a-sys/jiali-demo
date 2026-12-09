@@ -104,10 +104,6 @@ button{font:inherit;color:inherit;cursor:pointer}
 .split .ph{position:relative;margin:0;min-height:520px;overflow:hidden}
 .split .ph img,.split .ph video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .ph video::-webkit-media-controls-start-playback-button{display:none!important;-webkit-appearance:none} /* iOS Low Power Mode overlay */
-/* portrait video in a wide slot: show it whole, with a blurred copy filling the sides */
-.ph.vid{background:#d9d2c8}
-.ph.vid video:not(.fill){object-fit:contain}
-.ph.vid .fill{filter:blur(22px) brightness(.92);transform:scale(1.2)}
 #beans .ph img{object-position:50% 60%}
 .split .ic{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px 0 0 -29px;fill:none;stroke:#fff;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 2px 6px rgba(0,0,0,.35))}
 .split .tx{align-self:center;padding:90px 8vw}
