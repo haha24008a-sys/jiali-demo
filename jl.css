@@ -211,6 +211,21 @@ button{font:inherit;color:inherit;cursor:pointer}
 .toast{position:fixed;left:50%;bottom:24px;z-index:95;transform:translate(-50%,20px);background:var(--ink);color:var(--bg);font-size:12.5px;padding:10px 18px;border-radius:999px;opacity:0;pointer-events:none;transition:.3s var(--ease)}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 
+/* ---------- home: one screen per section. Each section fills the screen (svh = visible height on phones) and scrolling snaps to it ---------- */
+html.snap{scroll-snap-type:y mandatory;scroll-padding-top:0}
+.snap main>section{min-height:100svh;scroll-snap-align:start;padding-top:60px} /* 60px = fixed header */
+.snap .foot{scroll-snap-align:end}
+.snap .sec,.snap .story{display:flex;flex-direction:column;justify-content:center}
+.snap .sec{padding-bottom:24px}
+.snap .sec>*{min-width:0;max-width:100%} /* stop the card rail widening the flex column */
+.snap .split .ph,.snap .map iframe{min-height:0}
+@media (max-width:820px){
+  .snap .split{display:flex;flex-direction:column}
+  .snap .split .ph,.snap .map{flex:1 1 0;min-height:28svh} /* photo/map takes whatever the text leaves */
+  .snap .split .tx{padding:28px 6vw 34px}
+  .snap .story{padding-left:7vw;padding-right:7vw}
+}
+
 /* ---------- small screens ---------- */
 @media (max-width:820px){
   .split{grid-template-columns:1fr;min-height:0}
