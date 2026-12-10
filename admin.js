@@ -21,13 +21,12 @@
   const $ = id => document.getElementById(id);
 
   // ---------- store (Supabase) ----------
-  // own storage key: a customer logged in on the shop in this browser must not become the staff session (or the reverse)
-  const sb = window.supabase.createClient(window.JL_DB.url, window.JL_DB.key, { auth: { storageKey: 'jl-staff-auth' } });
+  const sb = window.supabase.createClient(window.JL_DB.url, window.JL_DB.key);
   const itemLine = it => { const m = byId[it.id]; return `${it.qty}× ${m ? m.name : it.id}`; };
   const itemOpts = it => [it.temp, ...(it.opts || [])].filter(Boolean).join(', ');
   const fromRow = r => { const c = new Date(new Date(r.created_at).toLocaleString('en-US', { timeZone: 'Asia/Singapore' }));
     return { id: r.code, db: r.id, name: r.name, items: r.items || [], total: +r.total, status: r.status, day: r.day, pickup: r.pickup,
-      note: r.note || '', member: !!r.member_id, bday: !!r.birthday, created: c.getHours() * 60 + c.getMinutes(), at: Date.parse(r.created_at), src: 'web' }; };
+      note: r.note || '', created: c.getHours() * 60 + c.getMinutes(), at: Date.parse(r.created_at), src: 'web' }; };
   let orders = [];
   const loadAll = async () => {
     const since = sgDay(new Date(Date.now() - 14 * 864e5)); // two weeks back (for week-on-week) + upcoming
@@ -46,7 +45,7 @@
 
   // ---------- views ----------
   let view = 'dashboard', filter = 'all', q = '', fresh = new Set();
-  const views = ['dashboard', 'orders', 'queue', 'members'];
+  const views = ['dashboard', 'orders', 'queue'];
   const route = () => {
     view = views.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'dashboard';
     document.querySelectorAll('[data-v]').forEach(s => s.hidden = s.id !== 'v-' + view);
@@ -182,7 +181,7 @@
       (!ql || [o.id, o.name, ...o.items.map(itemLine)].join(' ').toLowerCase().includes(ql)))
       .sort((a, b) => b.at - a.at);
     $('rows').innerHTML = list.length ? list.map(o => `<tr tabindex="0" data-o="${o.id}" class="${fresh.has(o.id) ? 'new' : ''}">
-      <td class="num">${o.id}</td><td>${esc(o.name)}${tags(o)}</td>
+      <td class="num">${o.id}</td><td>${esc(o.name)}</td>
       <td><span class="items">${o.items.map(itemLine).join(', ')}</span></td><td class="num">${money(o.total)}</td><td>${pill(o.status)}</td>
       <td>${fmt(o.created)}</td><td class="num">${o.pickup == null ? 'TBC' : fmt(o.pickup)}${o.day !== sgDay() ? ` <small>${o.day.slice(5)}</small>` : ''}</td></tr>`).join('')
       : '<tr><td colspan="7" class="empty">No orders match.</td></tr>';
@@ -195,7 +194,7 @@
     const cols = ['pending', 'preparing', 'ready'];
     $('board').innerHTML = cols.map(s => { const list = orders.filter(o => o.status === s).sort(byPickup);
       return `<div class="col"><h2>${pill(s)}<b>${list.length}</b></h2>${list.length ? list.map(o => `<article class="tk">
-        <header><b>${esc(o.name)}${tags(o)}</b><span>${when(o)}</span></header>
+        <header><b>${esc(o.name)}</b><span>${when(o)}</span></header>
         <div class="meta">${o.id} · ${money(o.total)}</div>
         <ul>${o.items.map(it => `<li>${itemLine(it)}${itemOpts(it) ? `<small>${esc(itemOpts(it))}</small>` : ''}</li>`).join('')}</ul>
         ${o.note ? `<div class="note">${esc(o.note)}</div>` : ''}
@@ -207,33 +206,7 @@
     $('nOrders').textContent = orders.length;
     $('nQueue').textContent = orders.filter(o => ['pending', 'preparing', 'ready'].includes(o.status)).length;
   };
-  const render = () => { counts(); if (view === 'dashboard') dashboard(); if (view === 'orders') table(); if (view === 'queue') queue(); if (view === 'members') membersView(); };
-
-  // ---------- members (stamp cards, table 'members' in membership.sql) ----------
-  const PER = 8, MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-  const tags = o => (o.member ? ' <span class="tag">Member</span>' : '') + (o.bday ? ' <span class="tag bd">Birthday 30%</span>' : '');
-  let members = [], mq = '';
-  const freeOf = m => Math.max(Math.floor(m.stamps / PER) - m.redeemed, 0);
-  const loadMembers = async () => {
-    const { data, error } = await sb.from('members').select('*').order('created_at', { ascending: false }).limit(2000);
-    if (error) return toast('Could not load members: ' + error.message);
-    members = data; render();
-  };
-  const membersView = () => {
-    const mon = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Singapore' })).getMonth() + 1, monthStart = sgDay().slice(0, 7);
-    const st = [['orders', 'Members', members.length], ['pickup', 'Joined this month', members.filter(m => sgDay(new Date(m.created_at)).startsWith(monthStart)).length],
-      ['pending', 'Birthdays this month', members.filter(m => m.birth_month === mon).length], ['revenue', 'Free drinks waiting', members.reduce((s, m) => s + freeOf(m), 0)]];
-    $('mStats').innerHTML = st.map(([ic, l, v]) => `<div class="card stat"><div class="ic">${STAT_IC[ic]}</div><div><span>${l}</span><strong>${v}</strong></div></div>`).join('');
-    const ql = mq.toLowerCase(), list = members.filter(m => !ql || (m.name + ' ' + (m.email || '')).toLowerCase().includes(ql));
-    $('mRows').innerHTML = list.length ? list.map(m => { const f = freeOf(m), on = f && !(m.stamps % PER) ? PER : m.stamps % PER;
-      return `<tr><td><b>${esc(m.name)}</b><br><small class="mut">${esc(m.email || '')}</small></td>
-        <td><span class="mini" role="img" aria-label="${on} of ${PER} stamps">${Array.from({ length: PER }, (_, i) => `<i class="${i < on ? 'on' : ''}"></i>`).join('')}</span> <small class="mut">${on}/${PER}</small></td>
-        <td class="num">${m.stamps}</td>
-        <td>${f ? `<button class="go" type="button" data-redeem="${m.id}">Give free drink (${f})</button>` : '<small class="mut">—</small>'}</td>
-        <td>${m.birth_month ? MON[m.birth_month - 1] + (m.birth_month === mon ? ' <span class="tag bd">this month</span>' : '') : '<small class="mut">—</small>'}</td>
-        <td>${new Date(m.created_at).toLocaleDateString('en-SG', { day: 'numeric', month: 'short', year: 'numeric' })}</td></tr>`; }).join('')
-      : '<tr><td colspan="6" class="empty">No members yet.</td></tr>';
-  };
+  const render = () => { counts(); if (view === 'dashboard') dashboard(); if (view === 'orders') table(); if (view === 'queue') queue(); };
 
   // ---------- details dialog ----------
   const dlg = $('dlg');
@@ -243,7 +216,6 @@
     $('dlgIn').innerHTML = `<header><div><h2 id="dlgT">${o.id} · ${esc(o.name)}</h2><div style="margin-top:6px">${pill(o.status)}</div></div>
       <button class="x" type="button" data-close aria-label="Close">✕</button></header>
       <dl><dt>Pickup</dt><dd>${o.pickup == null ? 'To be confirmed' : fmt(o.pickup)}${o.day !== sgDay() ? ' (' + o.day + ')' : ' today'}</dd>
-      ${o.member || o.bday ? `<dt>Card</dt><dd>${o.member ? 'Member order' : ''}${o.bday ? ' · birthday 30% off applied' : ''}</dd>` : ''}
       <dt>Placed</dt><dd>${fmt(o.created)}${o.src === 'web' ? ' on the website' : ''}</dd>${o.note ? `<dt>Note</dt><dd>${esc(o.note)}</dd>` : ''}</dl>
       <table><tbody>${o.items.map(it => `<tr><td>${itemLine(it)}${itemOpts(it) ? `<br><small style="color:var(--muted)">${esc(itemOpts(it))}</small>` : ''}</td><td class="num" style="text-align:right">${money(it.price * it.qty)}</td></tr>`).join('')}
       <tr><td><b>Total</b></td><td class="num" style="text-align:right"><b>${money(o.total)}</b></td></tr></tbody></table>
@@ -259,13 +231,6 @@
       update(o.id, s); toast(`${o.name}: ${LABEL[s].toLowerCase()}`); if (dlg.open) details(o.id); return; }
     if (ref) { const o = orders.find(x => x.id === ref.dataset.refund);
       if (confirm(`Refund ${money(o.total)} to ${o.name}? (This only marks it refunded. Pay the money back yourself, e.g. by PayNow.)`)) { update(o.id, 'refunded'); toast(`Refunded ${o.name}`); details(o.id); } return; }
-    const rd = e.target.closest('[data-redeem]');
-    if (rd) { const m = members.find(x => x.id === rd.dataset.redeem);
-      if (m && confirm(`Give ${m.name} their free drink now? This uses up one full card.`)) {
-        rd.disabled = true;
-        sb.rpc('redeem_drink', { m: m.id }).then(({ error }) => { if (error) { rd.disabled = false; return toast('Not saved: ' + error.message); }
-          m.redeemed++; render(); toast(`Free drink given to ${m.name}`); }); }
-      return; }
     if (e.target.closest('[data-close]')) return dlg.close();
     if (f) { filter = f.dataset.f; return table(); }
     const row = e.target.closest('[data-o]'); if (row) details(row.dataset.o);
@@ -273,7 +238,6 @@
   $('rows').addEventListener('keydown', e => { const row = e.target.closest('tr[data-o]'); if (row && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); details(row.dataset.o); } });
   dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
   $('q').addEventListener('input', e => { q = e.target.value; table(); });
-  $('mq').addEventListener('input', e => { mq = e.target.value; membersView(); });
 
   let tt; const toast = msg => { const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 2600); };
 
@@ -283,11 +247,6 @@
     if (i >= 0) orders[i] = o; else { orders.unshift(o); fresh.add(o.id); setTimeout(() => fresh.delete(o.id), 3000); }
     if (eventType === 'INSERT') toast(`New order from ${o.name} · ${money(o.total)}`);
     render();
-  }).on('postgres_changes', { event: '*', schema: 'public', table: 'members' }, ({ eventType, new: r }) => {
-    if (!r || !r.id) return; const i = members.findIndex(x => x.id === r.id);
-    if (i >= 0) members[i] = r; else members.unshift(r);
-    if (eventType === 'INSERT') toast(`New member: ${r.name}`);
-    render();
   }).subscribe();
 
   // ---------- staff sign-in ----------
@@ -295,21 +254,17 @@
   let started = false;
   const show = signedIn => {
     gate.hidden = signedIn; app.forEach(x => x.hidden = !signedIn);
-    if (signedIn && !started) { started = true; loadAll(); loadMembers(); live(); route(); }
+    if (signedIn && !started) { started = true; loadAll(); live(); route(); }
   };
   $('login').addEventListener('submit', async e => {
     e.preventDefault(); const btn = e.submitter; btn.disabled = true; $('loginErr').textContent = '';
     const { error } = await sb.auth.signInWithPassword({ email: $('email').value.trim(), password: $('pw').value });
     btn.disabled = false;
     if (error) { $('loginErr').textContent = 'That email or password is not right.'; return $('pw').focus(); }
-    $('pw').value = '';
-    if (!(await isStaff())) { await sb.auth.signOut(); $('loginErr').textContent = 'This is a customer account, not a staff one.'; return; }
-    show(true);
+    $('pw').value = ''; show(true);
   });
   $('logout').onclick = async () => { await sb.auth.signOut(); location.reload(); };
-  // customers can sign up now, so a session alone is not enough: the user must be in the staff table (membership.sql)
-  const isStaff = async () => !!(await sb.from('staff').select('user_id').maybeSingle()).data;
-  sb.auth.getSession().then(async ({ data }) => show(!!data.session && await isStaff()));
+  sb.auth.getSession().then(({ data }) => show(!!data.session));
   addEventListener('hashchange', route);
   setInterval(() => view === 'dashboard' && dashboard(), 60000);
 
