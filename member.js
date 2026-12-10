@@ -24,7 +24,7 @@
     return { free, on: free && !on ? PER : on }; };
   const bday = m => { const d = sgNow(); return !!m && m.birth_month === d.getMonth() + 1 && (m.bday_year || 0) < d.getFullYear(); };
 
-  const BEAN = '<svg viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(35 12 12)"><ellipse cx="12" cy="12" rx="6.2" ry="9"/><path d="M12 3.4c-2.6 3 2.6 6 0 8.6s2.6 5.6 0 8.6" fill="none"/></g></svg>';
+  const BEAN = '<img src="assets/logo-mark.webp" alt="" width="159" height="160">'; // each stamp is the Jia Li logo
   // the card itself; m = member row, or null for a sample card (demo = stamps to show)
   const cardHtml = (m, demo = 5) => {
     const c = m ? card(m) : { on: demo, free: 0 }, name = m ? m.name : 'Your Name';
