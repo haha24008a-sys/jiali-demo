@@ -303,6 +303,27 @@ button{font:inherit;color:inherit;cursor:pointer}
 .club.home .jcard{width:min(100%,500px);box-shadow:0 50px 90px -30px rgba(0,0,0,.75),0 0 0 1px rgba(248,236,226,.16),0 0 80px -20px rgba(217,178,124,.45)}
 .club-fine{font-size:12px;color:rgba(246,236,226,.55);margin:14px 0 0}
 
+/* logged-in panel = the member card itself (same rust card look as .jcard) */
+.panel:has(#in:not([hidden])){position:relative;overflow:hidden;color:#f8ece2;border:0;border-radius:26px;padding:34px 36px;
+  background:radial-gradient(120% 90% at 85% 0%,#c2582a 0%,transparent 55%),linear-gradient(150deg,#9b3e1b,#6e2a12);
+  box-shadow:0 40px 80px -34px rgba(110,42,18,.7),0 10px 20px -12px rgba(42,33,28,.35),inset 0 0 0 1px rgba(248,236,226,.14)}
+.panel:has(#in:not([hidden]))::before{content:"";position:absolute;inset:12px;border:1px solid rgba(248,236,226,.22);border-radius:18px;pointer-events:none}
+.panel:has(#in:not([hidden]))::after{content:"";position:absolute;right:-60px;bottom:-60px;width:260px;height:260px;background:url(assets/logo-mark.webp) center/contain no-repeat;opacity:.1;pointer-events:none}
+#in{position:relative;z-index:1}
+#in .jc-top{margin-bottom:22px}
+#in .panel-h{font-size:clamp(2.2rem,4vw,2.8rem);margin-bottom:22px}
+.in-st .jc-st{gap:3%}
+#in .treat{background:rgba(248,236,226,.12);border:1px solid rgba(248,236,226,.22);border-left:3px solid #d9b27c;color:#f8ece2}
+#in .mstats{margin-top:24px}
+#in .mstats div{background:rgba(248,236,226,.08);border-color:rgba(248,236,226,.2)}
+#in .mstats dt{color:rgba(248,236,226,.65)}
+#in .mstats dd{color:#f8ece2}
+#in .btn.main{background:#f8ece2;border-color:#f8ece2;color:var(--rust)}
+#in .btn.main:hover{background:#fff}
+#in .btn:not(.main){border-color:rgba(248,236,226,.4);color:#f8ece2}
+#in .btn:not(.main):hover{border-color:#f8ece2}
+#in .fine{color:rgba(248,236,226,.6);text-align:left}
+
 /* checkout: member line + birthday treat */
 .co-mem{font-size:11.5px;color:var(--muted);margin:10px 0 0;text-align:center}
 .co-mem a{color:var(--rust)}
