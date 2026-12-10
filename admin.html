@@ -188,6 +188,14 @@ tbody tr:hover,tbody tr:focus-visible{background:#f3ece2}
 .stat strong,.wk b,.tk header span,.next .t,td.num,.sbar b{font-variant-numeric:lining-nums tabular-nums}
 .stat strong{font-family:Manrope,sans-serif;font-weight:600;font-size:1.6rem}
 .wkt strong{font-size:1.3rem}
+/* members */
+.tag{display:inline-block;margin-left:6px;padding:2px 7px;border-radius:999px;background:#f1e6da;color:var(--primary);font:700 9px/1.4 Manrope,sans-serif;letter-spacing:.1em;text-transform:uppercase;vertical-align:middle}
+.tag.bd{background:#fbf0d9;color:#8a6414}
+.mut{color:var(--muted)}
+.mini{display:inline-flex;gap:3px;vertical-align:middle}
+.mini i{width:11px;height:11px;border-radius:50%;border:1px solid var(--line)}
+.mini i.on{background:var(--primary);border-color:var(--primary)}
+#v-members .go{min-height:36px;font-size:9.5px}
 </style>
 </head>
 <body>
@@ -203,6 +211,7 @@ tbody tr:hover,tbody tr:focus-visible{background:#f3ece2}
     <a href="#dashboard" data-view="dashboard">Dashboard</a>
     <a href="#orders" data-view="orders">Orders <b id="nOrders">0</b></a>
     <a href="#queue" data-view="queue">Drink queue <b id="nQueue">0</b></a>
+    <a href="#members" data-view="members">Members</a>
   </nav>
 </header>
 
@@ -275,6 +284,16 @@ tbody tr:hover,tbody tr:focus-visible{background:#f3ece2}
     <h1>Drink queue</h1>
     <p class="sub">For the counter: start a drink, mark it ready, then hand it over.</p>
     <div class="board" id="board"></div>
+  </section>
+  <section id="v-members" data-v hidden>
+    <h1>Members</h1>
+    <p class="sub">Every drink a member orders adds a stamp. When a card is full, tap <b>Give free drink</b> as you hand it over. Refunding an order takes its stamps back.</p>
+    <div class="stats" id="mStats"></div>
+    <div class="bar-f"><input class="search" id="mq" type="search" placeholder="Search name or email" aria-label="Search members"></div>
+    <div class="tw"><table>
+      <thead><tr><th>Member</th><th>Card</th><th>All-time stamps</th><th>Free drink</th><th>Birthday</th><th>Joined</th></tr></thead>
+      <tbody id="mRows"></tbody>
+    </table></div>
   </section>
 </main>
 

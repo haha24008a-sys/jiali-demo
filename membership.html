@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Membership · Jia Li Coffee Roaster</title>
+<meta name="description" content="Join the Jia Li card for free. Every drink earns a stamp, 8 stamps get you a drink on us, and 30% off in your birthday month.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="jl.css?v=12">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top solid" id="top">
+  <button class="burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="nav"><i></i><i></i><i></i></button>
+  <a class="mark" href="index.html">Jia Li Coffee Roaster</a>
+  <a class="me" href="orders.html" aria-label="My orders"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></a>
+</header>
+<nav class="nav" id="nav" aria-label="Main" hidden>
+  <a href="index.html">Home</a><a href="menu.html">Menu</a><a href="membership.html" aria-current="page">Membership</a><a href="index.html#story">Our story</a><a href="index.html#beans">Our beans</a><a href="index.html#visit">Visit us</a><a href="orders.html">My orders</a>
+</nav>
+
+<main id="main" class="page">
+  <section class="sec club" aria-labelledby="mT">
+    <div class="wrap club-in">
+      <div class="club-c" id="cardBox"></div>
+      <div class="club-tx">
+        <p class="k">Membership</p>
+        <h1 id="mT">The Jia Li Card.</h1>
+
+        <div id="out" hidden>
+          <ul class="perks">
+            <li><b>1 stamp</b> for every drink you order.</li>
+            <li><b>8 stamps</b> and your next drink is on us.</li>
+            <li><b>30% off</b> one order in your birthday month.</li>
+          </ul>
+          <div class="seg club-tabs" role="group" aria-label="Join or log in">
+            <button type="button" data-tab="join" aria-pressed="true">Join free</button>
+            <button type="button" data-tab="login" aria-pressed="false">Log in</button>
+          </div>
+
+          <form class="co" id="join" novalidate>
+            <label for="jName">Name on your card *</label>
+            <input id="jName" autocomplete="name" maxlength="40" required>
+            <label for="jEmail">Email *</label>
+            <input id="jEmail" type="email" autocomplete="email" required>
+            <label for="jPw">Password * <small>(8 or more characters)</small></label>
+            <input id="jPw" type="password" autocomplete="new-password" minlength="8" required>
+            <label for="jBday">Birthday month <small>(for your 30% treat, can't be changed later)</small></label>
+            <select id="jBday"><option value="">Rather not say</option></select>
+            <p class="err" id="jErr" role="alert"></p>
+            <button class="btn main send" type="submit">Create my card</button>
+          </form>
+
+          <form class="co" id="login" novalidate hidden>
+            <label for="lEmail">Email</label>
+            <input id="lEmail" type="email" autocomplete="email" required>
+            <label for="lPw">Password</label>
+            <input id="lPw" type="password" autocomplete="current-password" required>
+            <p class="err" id="lErr" role="alert"></p>
+            <button class="btn main send" type="submit">Log in</button>
+            <button class="linkbtn" id="forgot" type="button">Forgot password?</button>
+          </form>
+          <p class="note" id="outMsg" role="status"></p>
+        </div>
+
+        <form class="co" id="reset" novalidate hidden>
+          <p class="lede">Choose a new password for your card.</p>
+          <label for="rPw">New password <small>(8 or more characters)</small></label>
+          <input id="rPw" type="password" autocomplete="new-password" minlength="8" required>
+          <p class="err" id="rErr" role="alert"></p>
+          <button class="btn main send" type="submit">Save new password</button>
+        </form>
+
+        <div id="in" hidden>
+          <p class="lede" id="hello"></p>
+          <p class="treat" id="freeNote" hidden></p>
+          <p class="treat bd" id="bdayNote" hidden></p>
+          <ul class="perks">
+            <li><b>1 stamp</b> for every drink, added the moment you check out.</li>
+            <li><b>8 stamps</b> and your next drink is on us. Show this card when you collect.</li>
+            <li><b>30% off</b> one order in your birthday month<span id="bdayM"></span>.</li>
+          </ul>
+          <div class="club-acts"><a class="btn main" href="menu.html">Order now</a><button class="btn" id="logout" type="button">Log out</button></div>
+          <p class="fine">Order while logged in so your drinks are stamped.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot"><span>Jia Li Coffee Roaster</span><span>Yew Tee, Singapore</span></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="menu.js?v=3"></script>
+<script src="db.js"></script>
+<script src="member.js?v=1"></script>
+<script src="order.js?v=2"></script>
+<script src="jl.js?v=5"></script>
+<script>
+(() => {
+  const M = window.JL_ME, $ = id => document.getElementById(id), sb = M.sb;
+  const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  $('jBday').insertAdjacentHTML('beforeend', MONTHS.map((m, i) => `<option value="${i + 1}">${m}</option>`).join(''));
+  let resetting = false, lastOn = -1;
+
+  const show = m => {
+    $('cardBox').innerHTML = M.cardHtml(m, 5);
+    // a stamp that arrived while the page is open pops in
+    const c = m && M.card(m);
+    if (c && lastOn >= 0 && c.on > lastOn) $('cardBox').querySelectorAll('.jc-st i.on').forEach((x, i) => i >= lastOn && x.classList.add('pop'));
+    lastOn = c ? c.on : -1;
+    $('reset').hidden = !resetting; $('out').hidden = resetting || !!m; $('in').hidden = resetting || !m;
+    if (!m) return;
+    const left = M.PER - c.on;
+    $('hello').textContent = `Hi ${m.name}. ` + (c.free ? '' : `${left} more drink${left === 1 ? '' : 's'} to your free one.`);
+    $('freeNote').hidden = !c.free;
+    $('freeNote').textContent = `You have ${c.free} free drink${c.free > 1 ? 's' : ''} ready. Show this card when you collect.`;
+    $('bdayNote').hidden = !M.bday(m);
+    $('bdayNote').textContent = 'Happy birthday month! 30% off is ready at checkout.';
+    $('bdayM').textContent = m.birth_month ? ` (${MONTHS[m.birth_month - 1]})` : '';
+  };
+  M.on(show);
+  // a password-reset link from the email lands here
+  sb.auth.onAuthStateChange(ev => { if (ev === 'PASSWORD_RECOVERY') { resetting = true; show(M.me); $('rPw').focus(); } });
+
+  document.querySelector('.club-tabs').addEventListener('click', e => {
+    const b = e.target.closest('[data-tab]'); if (!b) return;
+    document.querySelectorAll('.club-tabs button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    $('join').hidden = b.dataset.tab !== 'join'; $('login').hidden = b.dataset.tab !== 'login'; $('outMsg').textContent = '';
+  });
+
+  const busy = (form, on, txt) => { const b = form.querySelector('.send'); b.disabled = on; if (txt) b.textContent = txt; };
+  const bad = (el, errEl, msg) => { errEl.textContent = msg; el.setAttribute('aria-invalid', true); el.focus(); return false; };
+  const okEmail = v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+  const page = location.origin + location.pathname;
+
+  $('join').addEventListener('submit', async e => {
+    e.preventDefault(); $('jErr').textContent = ''; $('join').querySelectorAll('[aria-invalid]').forEach(x => x.removeAttribute('aria-invalid'));
+    const name = $('jName').value.trim(), email = $('jEmail').value.trim(), pw = $('jPw').value;
+    if (!name) return bad($('jName'), $('jErr'), 'Please add the name for your card.');
+    if (!okEmail(email)) return bad($('jEmail'), $('jErr'), 'Please check your email address.');
+    if (pw.length < 8) return bad($('jPw'), $('jErr'), 'Your password needs 8 or more characters.');
+    busy($('join'), true, 'Creating your card…');
+    const { data, error } = await sb.auth.signUp({ email, password: pw,
+      options: { data: { name, birth_month: $('jBday').value }, emailRedirectTo: page } });
+    busy($('join'), false, 'Create my card');
+    if (error) return bad($('jEmail'), $('jErr'), /registered|exists/i.test(error.message) ? 'This email already has a card. Log in instead.' : error.message);
+    $('jPw').value = '';
+    if (!data.session) $('outMsg').textContent = `Almost done. We sent a link to ${email}. Tap it to switch on your card, then log in.`;
+  });
+
+  $('login').addEventListener('submit', async e => {
+    e.preventDefault(); $('lErr').textContent = '';
+    const email = $('lEmail').value.trim();
+    if (!okEmail(email)) return bad($('lEmail'), $('lErr'), 'Please check your email address.');
+    busy($('login'), true, 'Logging in…');
+    const { error } = await sb.auth.signInWithPassword({ email, password: $('lPw').value });
+    busy($('login'), false, 'Log in');
+    if (error) return bad($('lPw'), $('lErr'), /confirm/i.test(error.message) ? 'Please tap the link we emailed you first.' : 'That email or password is not right.');
+    $('lPw').value = '';
+  });
+
+  $('forgot').onclick = async () => {
+    const email = $('lEmail').value.trim();
+    if (!okEmail(email)) return bad($('lEmail'), $('lErr'), 'Type your email above first, then tap Forgot password.');
+    const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: page });
+    $('outMsg').textContent = error ? 'Could not send the email, please try again in a minute.' : `If ${email} has a card, a reset link is on its way.`;
+  };
+
+  $('reset').addEventListener('submit', async e => {
+    e.preventDefault(); const pw = $('rPw').value;
+    if (pw.length < 8) return bad($('rPw'), $('rErr'), 'Your password needs 8 or more characters.');
+    busy($('reset'), true);
+    const { error } = await sb.auth.updateUser({ password: pw });
+    busy($('reset'), false);
+    if (error) return bad($('rPw'), $('rErr'), error.message);
+    resetting = false; $('rPw').value = ''; show(M.me);
+  });
+
+  $('logout').onclick = () => sb.auth.signOut();
+})();
+</script>
+</body>
+</html>

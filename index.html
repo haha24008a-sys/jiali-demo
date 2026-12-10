@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="jl.css?v=11">
+<link rel="stylesheet" href="jl.css?v=12">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -18,7 +18,7 @@
   <a class="me" href="orders.html" aria-label="My orders"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></a>
 </header>
 <nav class="nav" id="nav" aria-label="Main" hidden>
-  <a href="index.html">Home</a><a href="menu.html">Menu</a><a href="index.html#story">Our story</a><a href="index.html#beans">Our beans</a><a href="index.html#visit">Visit us</a><a href="orders.html">My orders</a>
+  <a href="index.html">Home</a><a href="menu.html">Menu</a><a href="membership.html">Membership</a><a href="index.html#story">Our story</a><a href="index.html#beans">Our beans</a><a href="index.html#visit">Visit us</a><a href="orders.html">My orders</a>
 </nav>
 
 <main id="main">
@@ -38,6 +38,22 @@
   </div>
   <div class="cards rail"></div>
   <div class="dots"></div>
+</section>
+
+<section class="sec club home" id="member" aria-labelledby="clubT">
+  <div class="wrap club-in">
+    <div class="club-tx">
+      <p class="k">Membership</p>
+      <h2 id="clubT">Every drink earns a stamp.</h2>
+      <ul class="perks">
+        <li><b>1 stamp</b> for every drink you order.</li>
+        <li><b>8 stamps</b> and your next drink is on us.</li>
+        <li><b>30% off</b> one order in your birthday month.</li>
+      </ul>
+      <a class="link" id="clubGo" href="membership.html">Join free</a>
+    </div>
+    <a class="club-c" id="clubCard" href="membership.html" aria-label="Open the Jia Li membership card"></a>
+  </div>
 </section>
 
 <section class="story" id="story" aria-labelledby="storyT">
@@ -86,8 +102,16 @@
 <footer class="foot"><span>Jia Li Coffee Roaster</span><span>Yew Tee, Singapore</span></footer>
 
 <script src="menu.js?v=3"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="db.js"></script>
-<script src="order.js"></script>
+<script src="member.js?v=1"></script>
+<script src="order.js?v=2"></script>
 <script src="jl.js?v=5"></script>
+<script>
+// home banner: a sample card for visitors, the member's own card (name + stamps) once logged in
+(() => { const M = window.JL_ME, box = document.getElementById('clubCard'); if (!M) return;
+  const draw = m => { box.innerHTML = M.cardHtml(m, 5); document.getElementById('clubGo').textContent = m ? 'See my card' : 'Join free'; };
+  draw(null); M.on(draw); })();
+</script>
 </body>
 </html>

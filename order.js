@@ -25,10 +25,13 @@
 
   // weekday-night deal: 10% off matcha drinks when pickup is Mon-Fri (weekday hours are 7-10pm only)
   const sub = () => cart.reduce((s, l) => s + unit(l) * l.qty, 0);
-  const off = () => { const day = ($('coTime').value || '').split('|')[0]; if (!day) return 0;
+  // members in their birthday month: 30% off the whole order once a year (replaces the matcha deal; the database checks it, membership.sql)
+  const ME = window.JL_ME, bdayOn = () => !!(ME && ME.bday(ME.me) && $('coBday').checked);
+  const off = () => { if (bdayOn()) return Math.round(sub() * 30) / 100;
+    const day = ($('coTime').value || '').split('|')[0]; if (!day) return 0;
     const wd = new Date(day + 'T12:00').getDay(); if (wd < 1 || wd > 5) return 0;
     return Math.round(cart.reduce((s, l) => s + (byId[l.id].cat === 'matcha' ? unit(l) * l.qty : 0), 0) * 10) / 100; };
-  const OFF_LABEL = 'Weekday matcha 10% off';
+  const OFF_LABEL = () => bdayOn() ? 'Birthday treat 30% off' : 'Weekday matcha 10% off';
 
   // ---- UI ----
   document.body.insertAdjacentHTML('beforeend', `
@@ -52,8 +55,10 @@
       <select id="coTime" name="time"></select>
       <label for="coNote">Notes <small>(less ice, allergies…)</small></label>
       <textarea id="coNote" name="note" rows="2" maxlength="300"></textarea>
+      <label class="bday" id="coBdayL" hidden><input type="checkbox" id="coBday" checked> Birthday treat: 30% off this order</label>
       <button class="btn main send" type="submit">Checkout</button>
       <p class="fine">Pay by PayNow after checkout, or when you collect.</p>
+      <p class="co-mem" id="coMem"></p>
     </form>
     <div class="sent" id="sent" hidden>
       <div class="pay">
@@ -130,9 +135,10 @@
     $('coTime').innerHTML = ts.length ? ts.map(t => `<option value="${t.v}">${t.label}</option>`).join('') : '<option value="">Next opening (we will confirm)</option>';
     if (ts.some(t => t.v === keep)) $('coTime').value = keep;
     const d = off(), total = sub() - d;
-    $('tot').innerHTML = n ? `<span>Total</span><b>${money(shownTot)}</b>${d ? `<small class="deal-off">${OFF_LABEL}: −${money(d)}</small>` : ''}` : '';
+    $('tot').innerHTML = n ? `<span>Total</span><b>${money(shownTot)}</b>${d ? `<small class="deal-off">${OFF_LABEL()}: −${money(d)}</small>` : ''}` : '';
     if (n && fx) fx.tick($('tot').querySelector('b'), shownTot, total, v => money(v === total ? v : Math.round(v * 10) / 10)) /* count in 10c steps */; else if (n) $('tot').querySelector('b').textContent = money(total);
     shownN = n; shownTot = total;
+    memberLine();
     $('repeat').hidden = n > 0 || !$('sent').hidden || !last;
     if (last) $('repeat').textContent = `Order again: ${last.cart.map(l => `${l.qty}x ${byId[l.id].name}`).join(', ')}`;
     save();
@@ -191,6 +197,12 @@
     const back = lines.querySelector(`[data-i="${e.target.dataset.i}"][data-k="${k}"]`); back && back.focus(); });
 
   $('coTime').addEventListener('change', render);
+  $('coBday').addEventListener('change', render);
+  const cups = () => cart.reduce((s, l) => s + l.qty, 0);
+  const memberLine = () => { const m = ME && ME.me, n = cups();
+    $('coBdayL').hidden = !(ME && ME.bday(m));
+    $('coMem').innerHTML = m ? `Ordering as a member: this adds ${n} stamp${n === 1 ? '' : 's'} to your card.`
+      : ME ? '<a href="membership.html">Log in or join free</a> to collect a stamp for every drink.' : ''; };
   $('co').addEventListener('submit', async e => {
     e.preventDefault();
     const btn = $('co').querySelector('.send'); if (btn.disabled) return;
@@ -200,20 +212,22 @@
     const d = off(), total = sub() - d, when = $('coTime').selectedOptions[0].textContent;
     const msg = ['Hi Jia Li! I would like to order for pickup:', '',
       ...cart.map(l => { const d = desc(l); return `${l.qty}x ${byId[l.id].name}${d ? ` (${d})` : ''} ${money(unit(l) * l.qty)}`; }), '',
-      ...(d ? [`${OFF_LABEL}: -${money(d)}`] : []), `Total: ${money(total)}`, `Name: ${name}`, `Pickup: ${when}`,
+      ...(d ? [`${OFF_LABEL()}: -${money(d)}`] : []), `Total: ${money(total)}`, `Name: ${name}`, `Pickup: ${when}`,
       ...($('coNote').value.trim() ? [`Notes: ${$('coNote').value.trim()}`] : [])].join('\n');
     const rcpt = cart.map(l => { const d = desc(l);
       return `<li><span>${l.qty}x ${esc(byId[l.id].name)}${d ? ` <small>${esc(d)}</small>` : ''}</span><span>${money(unit(l) * l.qty)}</span></li>`; }).join('')
-      + (d ? `<li><span>${OFF_LABEL}</span><span>−${money(d)}</span></li>` : '')
+      + (d ? `<li><span>${OFF_LABEL()}</span><span>−${money(d)}</span></li>` : '')
       + `<li class="sum"><span>Total</span><span>${money(total)}</span></li>`;
     const snap = cart.map(l => ({ ...l }));
     btn.disabled = true; btn.textContent = 'Processing…';
-    const saved = await logOrder(name, total);
+    const bd = bdayOn(), stampsDue = ME && ME.me ? cups() : 0;
+    const saved = await logOrder(name, total, bd);
     btn.disabled = false; btn.textContent = 'Checkout';
     $('sentLink').href = `https://wa.me/${WA}?text=${encodeURIComponent(msg)}`;
     $('sentLink').classList.toggle('must', !saved);
     $('sentMsg').textContent = saved ? 'Your order is in. Jia Li can see it now and will have it ready for pickup.'
       : 'We could not reach our order system. Please tap below to send your order on WhatsApp.';
+    if (saved && stampsDue) $('sentMsg').textContent += ` ${stampsDue} stamp${stampsDue === 1 ? '' : 's'} added to your card.`;
     // thank-you screen: PayNow, receipt + pickup info, then the cart empties (the order lives on in `last` and My Orders)
     last = { cart: snap, name };
     localStorage.setItem('jiali-last', JSON.stringify(last)); localStorage.setItem('jiali-name', name);
@@ -229,15 +243,17 @@
   // also save the order to Supabase for the staff dashboard (admin.html). WhatsApp stays the confirmation,
   // so if this save fails the order still reaches Jia Li; we only log it.
   // resolves true when the order reached the dashboard
-  const logOrder = (name, total) => {
-    const db = window.JL_DB; if (!db) return Promise.resolve(false);
+  // logged-in members send their own token, so the order is linked to their card (member_id) and can earn stamps
+  const logOrder = async (name, total, birthday) => {
+    const db = window.JL_DB; if (!db) return false;
+    const session = ME && ME.me ? (await ME.sb.auth.getSession()).data.session : null;
     const [day, min] = ($('coTime').value || '').split('|');
-    const row = { name: name.slice(0, 60), total: Math.round(total * 100) / 100, note: $('coNote').value.trim().slice(0, 300) || null,
+    const row = { ...(session ? { member_id: session.user.id, birthday: !!birthday } : {}), name: name.slice(0, 60), total: Math.round(total * 100) / 100, note: $('coNote').value.trim().slice(0, 300) || null,
       day: day || new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Singapore' }), pickup: min ? +min : null,
       items: cart.map(l => { const d = desc(l).split(', ').filter(Boolean), m = byId[l.id];
         return { id: l.id, qty: l.qty, price: unit(l), temp: m.hot !== undefined && m.iced !== undefined ? l.temp : '', opts: d.filter(x => x !== l.temp) }; }) };
     return fetch(`${db.url}/rest/v1/orders`, { method: 'POST', keepalive: true,
-      headers: { apikey: db.key, Authorization: `Bearer ${db.key}`, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+      headers: { apikey: db.key, Authorization: `Bearer ${session ? session.access_token : db.key}`, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
       body: JSON.stringify(row) })
       .then(r => { if (!r.ok) r.text().then(t => console.warn('Order not saved to dashboard:', r.status, t)); return r.ok; })
       .catch(err => { console.warn('Order not saved to dashboard:', err); return false; });
@@ -246,6 +262,7 @@
   $('same').onclick = again; $('repeat').onclick = again;
   $('clear').onclick = () => { $('sent').hidden = true; render(); close(); toast('Pick your drinks from the menu'); };
   $('coName').value = localStorage.getItem('jiali-name') || '';
+  if (ME) ME.on(m => { if (m && !$('coName').value) $('coName').value = m.name; render(); });
 
   // ---- PayNow QR (SGQR / EMVCo payload with the amount locked in) ----
   const crc16 = str => { let c = 0xffff; for (const ch of str) { c ^= ch.charCodeAt(0) << 8;
