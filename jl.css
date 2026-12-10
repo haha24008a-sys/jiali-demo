@@ -42,10 +42,12 @@ button{font:inherit;color:inherit;cursor:pointer}
 .hero h1{font-size:clamp(2.8rem,6.2vw,5.6rem);line-height:1}
 /* logo hero (replaced the latte video 2026-12-10; video files kept in assets/). logo.webp has a transparent background */
 .hero:not(:has(video)){justify-content:center;background:radial-gradient(70% 60% at 70% 45%,#fbf8f3,var(--bg) 70%)}
-.hero:not(:has(video))::after{display:none}
+/* the client's logo, blown up and blurred, as a soft backdrop */
+.hero:not(:has(video))::before{content:"";position:absolute;inset:-12%;background:url(assets/logo-mark.webp) 50% 50%/max(110vw,110vh) no-repeat;filter:blur(46px) saturate(1.1);opacity:.55}
+.hero:not(:has(video))::after{content:"";position:absolute;inset:0;background:rgba(246,242,235,.35)}
 .hero-t:has(.hero-logo){display:flex;align-items:center;gap:clamp(28px,5vw,72px)}
-.hero-logo{width:clamp(200px,26vw,360px);height:auto;flex:none;order:2}
-@media (max-width:820px){.hero:not(:has(video)){align-items:center;padding-top:60px}.hero-t:has(.hero-logo){flex-direction:column;align-items:flex-start;gap:28px}.hero-logo{width:min(62vw,260px);order:0}}
+.hero-logo{width:clamp(200px,26vw,360px);height:auto;flex:none}
+@media (max-width:820px){.hero:not(:has(video)){align-items:center;padding-top:60px}.hero-t:has(.hero-logo){flex-direction:column;align-items:flex-start;gap:28px}.hero-logo{width:min(62vw,260px)}}
 
 /* ---------- product picks ---------- */
 .sec{padding:100px 0}
@@ -115,7 +117,17 @@ button{font:inherit;color:inherit;cursor:pointer}
 .split .tx{align-self:center;padding:90px 8vw}
 .split h2{font-size:clamp(2rem,3.4vw,3rem);margin-bottom:22px}
 .split .tx>p:not(.k){color:var(--muted);font-size:13.5px;max-width:46ch;margin:0}
-.map iframe{display:block;width:100%;height:100%;min-height:520px;border:0;filter:grayscale(.25) sepia(.08)}
+.map{position:relative}
+/* muted map so Jia Li's own pin is what stands out (neighbouring cafés' coloured pins fade to grey) */
+.map iframe{display:block;width:100%;height:100%;min-height:520px;border:0;filter:grayscale(.9) sepia(.12) contrast(.95)}
+.map-pin{position:absolute;left:50%;top:50%;width:max-content;z-index:2;pointer-events:none;display:flex;flex-direction:column;align-items:center;transform:translate(-50%,calc(-100% + 7px))}
+.mp-card{display:flex;align-items:center;gap:10px;background:var(--card);border:1.5px solid var(--rust);border-radius:14px;padding:8px 14px 8px 8px;box-shadow:0 14px 30px -12px rgba(42,33,28,.55);white-space:nowrap;position:relative}
+.mp-card::after{content:"";position:absolute;left:50%;bottom:-8px;width:14px;height:14px;background:var(--card);border-right:1.5px solid var(--rust);border-bottom:1.5px solid var(--rust);transform:translateX(-50%) rotate(45deg)}
+.mp-card img{width:40px;height:40px}
+.mp-card b{display:block;font:500 1.1rem/1.1 var(--serif);color:var(--rust)}
+.mp-card small{display:block;font:600 9.5px/1.4 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.mp-dot{width:14px;height:14px;margin-top:12px;border-radius:50%;background:var(--rust);border:3px solid #fff;box-shadow:0 0 0 0 rgba(138,58,28,.5);animation:mpPulse 2s infinite}
+@keyframes mpPulse{70%{box-shadow:0 0 0 16px rgba(138,58,28,0)}100%{box-shadow:0 0 0 0 rgba(138,58,28,0)}}
 .facts{list-style:none;padding:0;margin:0;font-size:13.5px}
 .facts li{display:flex;gap:14px;margin-bottom:16px;color:var(--muted)}
 .facts svg{flex:none;width:17px;height:17px;margin-top:3px;fill:none;stroke:var(--ink);stroke-width:1.5}
