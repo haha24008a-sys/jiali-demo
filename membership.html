@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="jl.css?v=22">
+<link rel="stylesheet" href="jl.css?v=24">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -21,43 +21,65 @@
   <a href="index.html">Home</a><a href="menu.html">Menu</a><a href="membership.html" aria-current="page">Membership</a><a href="index.html#story">Our story</a><a href="index.html#beans">Our beans</a><a href="index.html#visit">Visit us</a><a href="orders.html">My orders</a>
 </nav>
 
-<main id="main" class="page">
-  <section class="sec club" aria-labelledby="mT">
-    <div class="wrap club-in">
-      <div class="club-c" id="cardBox"></div>
-      <div class="club-tx">
-        <p class="k">Membership</p>
+<main id="main" class="page mpage">
+  <section class="mhero" aria-labelledby="mT">
+    <div class="wrap mhero-in">
+      <div class="mhero-tx">
+        <p class="k">Jia Li membership · free</p>
         <h1 id="mT">The Jia Li Card.</h1>
+        <p class="mhero-l" id="heroL">A stamp for every drink. The eighth one is on us, and your birthday month comes with 30% off.</p>
+        <div class="mprog" id="prog" hidden><div class="mprog-t"><span id="progT"></span><b id="progN"></b></div><div class="mprog-b"><i id="progF"></i></div></div>
+        <a class="btn main mhero-cta" id="heroCta" href="#joinBox">Get my card</a>
+      </div>
+      <div class="club-c mhero-card" id="cardBox"></div>
+    </div>
+  </section>
 
+  <section class="msteps" aria-labelledby="stepsT">
+    <div class="wrap">
+      <p class="k">How it works</p>
+      <h2 id="stepsT">Three sips to a free one.</h2>
+      <ol class="steps">
+        <li><span class="sn">01</span><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M12 18h22v10a11 11 0 0 1-11 11h0a11 11 0 0 1-11-11z"/><path d="M34 21h3a5 5 0 0 1 0 10h-4"/><path d="M18 8c-2 2.5 2 4 0 6.5M24 8c-2 2.5 2 4 0 6.5"/></svg>
+          <h3>Order while logged in</h3><p>Pick your drinks on the menu and check out as usual.</p></li>
+        <li><span class="sn">02</span><svg viewBox="0 0 48 48" aria-hidden="true"><g transform="rotate(35 24 24)"><ellipse cx="24" cy="24" rx="10" ry="15"/><path d="M24 9.5c-4.5 5 4.5 10 0 14.5s4.5 9.5 0 14.5"/></g></svg>
+          <h3>Collect a stamp per drink</h3><p>Stamps land on your card the moment you check out.</p></li>
+        <li><span class="sn">03</span><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="9" y="19" width="30" height="20" rx="2"/><path d="M7 13h34v6H7zM24 13v26M24 13c-3-6-11-6-9-1 1 2 6 1 9 1zM24 13c3-6 11-6 9-1-1 2-6 1-9 1z"/></svg>
+          <h3>Your 8th drink is on us</h3><p>Show your full card when you collect. We'll handle the rest.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="mjoin" id="joinBox" aria-label="Your card">
+    <div class="wrap mjoin-in">
+      <div class="tiles">
+        <div class="tile"><b>8<small>th</small></b><span>drink free</span><p>Every full card of 8 stamps earns a drink of your choice.</p></div>
+        <div class="tile gold"><b>30<small>%</small></b><span>birthday treat</span><p>Off one whole order in your birthday month, once a year.</p></div>
+      </div>
+
+      <div class="panel">
         <div id="out" hidden>
-          <ul class="perks">
-            <li><b>1 stamp</b> for every drink you order.</li>
-            <li><b>8 stamps</b> and your next drink is on us.</li>
-            <li><b>30% off</b> one order in your birthday month.</li>
-          </ul>
           <div class="seg club-tabs" role="group" aria-label="Join or log in">
             <button type="button" data-tab="join" aria-pressed="true">Join free</button>
             <button type="button" data-tab="login" aria-pressed="false">Log in</button>
           </div>
-
           <form class="co" id="join" novalidate>
             <label for="jName">Name on your card *</label>
             <input id="jName" autocomplete="name" maxlength="40" required>
             <label for="jEmail">Email *</label>
             <input id="jEmail" type="email" autocomplete="email" required>
             <label for="jPw">Password * <small>(8 or more characters)</small></label>
-            <input id="jPw" type="password" autocomplete="new-password" minlength="8" required>
+            <div class="pw"><input id="jPw" type="password" autocomplete="new-password" minlength="8" required><button type="button" class="pw-t" aria-controls="jPw" aria-pressed="false">Show</button></div>
             <label for="jBday">Birthday month <small>(for your 30% treat, can't be changed later)</small></label>
             <select id="jBday"><option value="">Rather not say</option></select>
             <p class="err" id="jErr" role="alert"></p>
             <button class="btn main send" type="submit">Create my card</button>
           </form>
-
           <form class="co" id="login" novalidate hidden>
             <label for="lEmail">Email</label>
             <input id="lEmail" type="email" autocomplete="email" required>
             <label for="lPw">Password</label>
-            <input id="lPw" type="password" autocomplete="current-password" required>
+            <div class="pw"><input id="lPw" type="password" autocomplete="current-password" required><button type="button" class="pw-t" aria-controls="lPw" aria-pressed="false">Show</button></div>
             <p class="err" id="lErr" role="alert"></p>
             <button class="btn main send" type="submit">Log in</button>
             <button class="linkbtn" id="forgot" type="button">Forgot password?</button>
@@ -66,26 +88,32 @@
         </div>
 
         <form class="co" id="reset" novalidate hidden>
-          <p class="lede">Choose a new password for your card.</p>
+          <h2 class="panel-h">New password</h2>
           <label for="rPw">New password <small>(8 or more characters)</small></label>
-          <input id="rPw" type="password" autocomplete="new-password" minlength="8" required>
+          <div class="pw"><input id="rPw" type="password" autocomplete="new-password" minlength="8" required><button type="button" class="pw-t" aria-controls="rPw" aria-pressed="false">Show</button></div>
           <p class="err" id="rErr" role="alert"></p>
           <button class="btn main send" type="submit">Save new password</button>
         </form>
 
         <div id="in" hidden>
-          <p class="lede" id="hello"></p>
+          <h2 class="panel-h" id="hello"></h2>
           <p class="treat" id="freeNote" hidden></p>
           <p class="treat bd" id="bdayNote" hidden></p>
-          <ul class="perks">
-            <li><b>1 stamp</b> for every drink, added the moment you check out.</li>
-            <li><b>8 stamps</b> and your next drink is on us. Show this card when you collect.</li>
-            <li><b>30% off</b> one order in your birthday month<span id="bdayM"></span>.</li>
-          </ul>
+          <dl class="mstats"><div><dt>On your card</dt><dd id="sOn"></dd></div><div><dt>All-time stamps</dt><dd id="sAll"></dd></div><div><dt>Birthday</dt><dd id="bdayM"></dd></div></dl>
           <div class="club-acts"><a class="btn main" href="menu.html">Order now</a><button class="btn" id="logout" type="button">Log out</button></div>
           <p class="fine">Order while logged in so your drinks are stamped.</p>
         </div>
       </div>
+    </div>
+  </section>
+
+  <section class="mfaq" aria-labelledby="faqT">
+    <div class="wrap narrow">
+      <h2 id="faqT">Good to know.</h2>
+      <details><summary>When do my stamps show up?</summary><p>Right after you check out while logged in, one stamp for each drink. If an order is refunded, its stamps come off again.</p></details>
+      <details><summary>How do I use my free drink?</summary><p>When your card is full, just show it when you collect. Jia Li will give you the drink and start you on a fresh card.</p></details>
+      <details><summary>How does the birthday treat work?</summary><p>Tell us your birthday month when you join. During that month, a 30% off box appears at checkout for one order.</p></details>
+      <details><summary>Does it cost anything?</summary><p>No. The card is free, and you only need an email to join.</p></details>
     </div>
   </section>
 </main>
@@ -112,14 +140,19 @@
     if (c && lastOn >= 0 && c.on > lastOn) $('cardBox').querySelectorAll('.jc-st i.on').forEach((x, i) => i >= lastOn && x.classList.add('pop'));
     lastOn = c ? c.on : -1;
     $('reset').hidden = !resetting; $('out').hidden = resetting || !!m; $('in').hidden = resetting || !m;
+    $('prog').hidden = !m; $('heroCta').textContent = m ? 'Order now' : 'Get my card'; $('heroCta').href = m ? 'menu.html' : '#joinBox';
+    $('heroL').textContent = m ? `Welcome back, ${m.name}.` : 'A stamp for every drink. The eighth one is on us, and your birthday month comes with 30% off.';
     if (!m) return;
     const left = M.PER - c.on;
-    $('hello').textContent = `Hi ${m.name}. ` + (c.free ? '' : `${left} more drink${left === 1 ? '' : 's'} to your free one.`);
+    $('progT').textContent = c.free ? 'Free drink ready' : `${left} more to your free drink`; $('progN').textContent = `${c.on}/${M.PER}`;
+    $('progF').style.width = c.on / M.PER * 100 + '%';
+    $('hello').textContent = `Hi ${m.name}.`;
+    $('sOn').textContent = `${c.on} of ${M.PER}`; $('sAll').textContent = m.stamps;
     $('freeNote').hidden = !c.free;
     $('freeNote').textContent = `You have ${c.free} free drink${c.free > 1 ? 's' : ''} ready. Show this card when you collect.`;
     $('bdayNote').hidden = !M.bday(m);
     $('bdayNote').textContent = 'Happy birthday month! 30% off is ready at checkout.';
-    $('bdayM').textContent = m.birth_month ? ` (${MONTHS[m.birth_month - 1]})` : '';
+    $('bdayM').textContent = m.birth_month ? MONTHS[m.birth_month - 1] : 'Not set';
   };
   M.on(show);
   // a password-reset link from the email lands here
@@ -180,6 +213,8 @@
   });
 
   $('logout').onclick = () => sb.auth.signOut();
+  document.querySelectorAll('.pw-t').forEach(b => b.onclick = () => { const i = $(b.getAttribute('aria-controls')), show = i.type === 'password';
+    i.type = show ? 'text' : 'password'; b.textContent = show ? 'Hide' : 'Show'; b.setAttribute('aria-pressed', show); });
 })();
 </script>
 </body>

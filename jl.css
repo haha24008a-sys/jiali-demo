@@ -206,6 +206,84 @@ button{font:inherit;color:inherit;cursor:pointer}
   .snap .club{justify-content:center}
 }
 
+/* ---------- membership page ---------- */
+.mpage{padding-top:0}
+.mhero{position:relative;overflow:hidden;background:radial-gradient(60% 80% at 78% 50%,#5a2c18 0%,transparent 70%),linear-gradient(160deg,#2a1d17,#1c1410);color:#f6ece2;padding:130px 0 110px}
+.mhero::before{content:"";position:absolute;right:-8%;top:50%;width:min(70vw,760px);aspect-ratio:1;transform:translateY(-50%);background:url(assets/logo-mark.webp) center/contain no-repeat;filter:blur(60px);opacity:.35;pointer-events:none}
+.mhero-in{position:relative;display:grid;grid-template-columns:1fr 1.05fr;gap:6vw;align-items:center}
+.mhero .k{color:#d9b27c}
+.mhero h1{font-size:clamp(3rem,6.4vw,5.4rem);line-height:.98}
+.mhero-l{max-width:38ch;font-size:15px;color:rgba(246,236,226,.78);margin:22px 0 0}
+.mhero-cta{margin-top:32px;padding:16px 28px}
+.mhero .btn.main{background:#c2582a;border-color:#c2582a}
+.mhero .btn.main:hover{background:#d8693a}
+.mhero-card .jcard{width:min(100%,500px);box-shadow:0 50px 90px -30px rgba(0,0,0,.75),0 0 0 1px rgba(248,236,226,.16),0 0 80px -20px rgba(217,178,124,.45)}
+.mprog{max-width:380px;margin-top:26px}
+.mprog[hidden]{display:none}
+.mprog-t{display:flex;justify-content:space-between;font:600 10.5px/1 var(--sans);letter-spacing:.18em;text-transform:uppercase;color:#d9b27c;margin-bottom:10px}
+.mprog-b{height:6px;border-radius:9px;background:rgba(246,236,226,.14);overflow:hidden}
+.mprog-b i{display:block;height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,#c2582a,#d9b27c);transition:width 1.2s var(--ease)}
+
+.msteps{padding:110px 0 90px;text-align:center}
+.msteps h2,.mfaq h2{font-size:clamp(2.1rem,3.8vw,3.2rem)}
+.steps{list-style:none;padding:0;margin:56px 0 0;display:grid;grid-template-columns:repeat(3,1fr);gap:28px;counter-reset:s;position:relative}
+.steps::before{content:"";position:absolute;top:48px;left:16%;right:16%;border-top:1px dashed #cdbba6}
+.steps li{position:relative;padding:0 10px}
+.steps svg{width:96px;height:96px;padding:22px;border-radius:50%;background:var(--card);border:1px solid var(--line);fill:none;stroke:var(--rust);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;margin:0 auto 22px;position:relative;box-shadow:0 14px 30px -18px rgba(42,33,28,.35);transition:transform .4s var(--ease)}
+.steps li:hover svg{transform:translateY(-4px) rotate(-4deg)}
+.sn{position:absolute;top:-6px;left:calc(50% + 26px);z-index:1;font:600 10px/1 var(--sans);letter-spacing:.12em;background:var(--rust);color:#fff;border-radius:999px;padding:6px 8px}
+.steps h3{font-size:1.5rem;font-weight:500;margin-bottom:8px}
+.steps p{font-size:13.5px;color:var(--muted);max-width:28ch;margin:0 auto}
+
+.mjoin{padding:90px 0;background:linear-gradient(180deg,#efe7dc,var(--bg))}
+.mjoin-in{display:grid;grid-template-columns:1fr 1.1fr;gap:5vw;align-items:start}
+.tiles{display:grid;gap:18px}
+.tile{position:relative;overflow:hidden;background:linear-gradient(150deg,#9b3e1b,#6e2a12);color:#f8ece2;border-radius:22px;padding:30px 32px}
+.tile.gold{background:linear-gradient(150deg,#c9973a,#8f6a26)}
+.tile::after{content:"";position:absolute;right:-40px;bottom:-40px;width:180px;height:180px;background:url(assets/logo-mark.webp) center/contain no-repeat;opacity:.13}
+.tile b{display:block;font:500 clamp(4rem,8vw,6rem)/.9 var(--serif)}
+.tile b small{font-size:.38em;vertical-align:top;margin-left:2px}
+.tile span{display:block;font:600 10.5px/1 var(--sans);letter-spacing:.22em;text-transform:uppercase;margin:12px 0 10px;opacity:.85}
+.tile p{margin:0;font-size:13.5px;max-width:30ch;opacity:.88}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:30px;box-shadow:0 30px 60px -36px rgba(42,33,28,.45)}
+.panel .co{max-width:none}
+.panel .club-tabs{margin:0 0 8px;display:flex;width:100%;background:#efe7dc;border-radius:999px;padding:4px;gap:4px}
+.panel .club-tabs button{flex:1;border:0;padding:11px 0;font:600 10.5px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;border-radius:999px;color:var(--muted)}
+.panel .club-tabs [aria-pressed=true]{background:var(--card);color:var(--rust);box-shadow:0 2px 8px -3px rgba(42,33,28,.3)}
+.panel input,.panel select{min-height:46px;font-size:16px}
+.panel-h{font-size:2rem;margin-bottom:8px}
+.pw{position:relative}
+.pw input{padding-right:70px}
+.pw-t{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;font:600 10px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);padding:12px 10px;min-height:40px}
+.pw-t:hover{color:var(--rust)}
+.mstats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:20px 0 0}
+.mstats div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px}
+.mstats dt{font:600 9px/1.3 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.mstats dd{margin:6px 0 0;font:500 1.4rem/1 var(--serif)}
+
+.mfaq{padding:90px 0 110px}
+.mfaq h2{margin-bottom:26px;text-align:center}
+.mfaq details{border-bottom:1px solid var(--line)}
+.mfaq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:20px 2px;font:500 1.3rem/1.2 var(--serif)}
+.mfaq summary::-webkit-details-marker{display:none}
+.mfaq summary::after{content:"+";font:300 1.6rem/1 var(--sans);color:var(--rust);transition:transform .3s var(--ease)}
+.mfaq details[open] summary::after{transform:rotate(45deg)}
+.mfaq details p{margin:0 0 20px;color:var(--muted);font-size:14px;max-width:60ch}
+@media (max-width:820px){
+  .mhero{padding:96px 0 70px}
+  .mhero-in{grid-template-columns:1fr;gap:40px}
+  .mhero-card{order:-1}
+  .steps{grid-template-columns:1fr;gap:40px}
+  .steps::before{display:none}
+  .mjoin-in{grid-template-columns:1fr}
+  .mjoin-in .panel{order:-1}
+  .tiles{grid-template-columns:1fr 1fr;gap:12px}
+  .tile{padding:22px 20px}
+  .tile::after{width:120px;height:120px}
+  .panel{padding:22px 18px}
+}
+@media (max-width:420px){.tiles{grid-template-columns:1fr}.mstats{grid-template-columns:1fr 1fr}.mstats div:last-child{grid-column:span 2}}
+
 /* checkout: member line + birthday treat */
 .co-mem{font-size:11.5px;color:var(--muted);margin:10px 0 0;text-align:center}
 .co-mem a{color:var(--rust)}
