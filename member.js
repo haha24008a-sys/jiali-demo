@@ -30,11 +30,25 @@
     const c = m ? card(m) : { on: demo, free: 0 }, name = m ? m.name : 'Your Name';
     const since = m ? new Date(m.created_at).toLocaleDateString('en-SG', { month: 'short', year: 'numeric' }) : 'Join free';
     return `<div class="jcard${c.free ? ' full' : ''}" role="img" aria-label="Jia Li member card for ${esc(name)}: ${c.on} of ${PER} stamps${c.free ? `, ${c.free} free drink${c.free > 1 ? 's' : ''} ready` : ''}">
+      <span class="jc-gl" aria-hidden="true"></span>
       <div class="jc-top"><span class="jc-mark">Jia Li Coffee Roaster</span><span class="jc-k">Member</span></div>
       <div class="jc-st">${Array.from({ length: PER }, (_, i) => `<i class="${i < c.on ? 'on' : ''}" style="--i:${i}">${i < c.on ? BEAN : i === PER - 1 ? '<b>Free</b>' : ''}</i>`).join('')}</div>
       <div class="jc-bot"><div><small>Card holder</small><b class="jc-name">${esc(name)}</b></div><div class="jc-n"><small>${esc(since)}</small><b>${c.on}/${PER}</b></div></div>
     </div>`;
   };
+
+  // 3D tilt: the card follows the mouse; on phones a touch tilts it toward the finger (and it sways gently on its own, see jl.css)
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const tilt = (e, c) => { const r = c.getBoundingClientRect(), px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
+      c.classList.add('tilt'); c.style.setProperty('--rx', ((.5 - py) * 18).toFixed(1) + 'deg'); c.style.setProperty('--ry', ((px - .5) * 24).toFixed(1) + 'deg');
+      c.style.setProperty('--gx', (px * 100).toFixed(0) + '%'); c.style.setProperty('--gy', (py * 100).toFixed(0) + '%'); };
+    const untilt = c => { c.classList.remove('tilt'); c.style.removeProperty('--rx'); c.style.removeProperty('--ry'); };
+    const at = e => e.target.closest && e.target.closest('.jcard');
+    document.addEventListener('pointermove', e => { const c = at(e); if (c) tilt(e, c); });
+    document.addEventListener('pointerdown', e => { const c = at(e); if (c) tilt(e, c); });
+    document.addEventListener('pointerout', e => { const c = at(e); if (c && e.pointerType === 'mouse' && !c.contains(e.relatedTarget)) untilt(c); });
+    ['pointerup', 'pointercancel'].forEach(t => document.addEventListener(t, e => { const c = at(e); if (c && e.pointerType !== 'mouse') setTimeout(() => untilt(c), 700); }));
+  }
 
   window.JL_ME = { sb, PER, esc, card, bday, cardHtml,
     get me() { return me; }, get loaded() { return loaded; },
