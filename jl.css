@@ -42,6 +42,14 @@ button{font:inherit;color:inherit;cursor:pointer}
 .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(246,242,235,.62),rgba(246,242,235,.15) 55%,transparent)}
 .hero-t{position:relative;z-index:1;padding:0 6vw}
 .hero h1{font-size:clamp(2.8rem,6.2vw,5.6rem);line-height:1}
+/* headline draw-in (jl.js turns each line into SVG text): outline traces in, then the ink fills */
+.hero h1 svg.draw{display:block;overflow:visible}
+.draw text{font:400 1em/1 var(--serif);fill:transparent;stroke:var(--ink);stroke-width:.9px;stroke-dasharray:1400;stroke-dashoffset:1400;
+  animation:inkDraw 2.6s var(--ease) var(--d) forwards,inkFill .9s ease calc(var(--d) + 1.7s) forwards}
+@keyframes inkDraw{to{stroke-dashoffset:0}}
+@keyframes inkFill{to{fill:var(--ink);stroke-width:0}}
+.hero .link{animation:fadeUp .8s var(--ease) 2.9s both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}}
 /* logo hero (replaced the latte video 2026-12-10; video files kept in assets/). logo.webp has a transparent background */
 .hero:not(:has(video)){justify-content:center;background:radial-gradient(70% 60% at 70% 45%,#fbf8f3,var(--bg) 70%)}
 /* the client's logo, blown up and blurred, as a soft backdrop */
