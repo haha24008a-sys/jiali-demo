@@ -135,7 +135,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .split .tx>p:not(.k)+p{margin-top:14px}
 .map{position:relative}
 /* muted map so Jia Li's own pin is what stands out (neighbouring cafés' coloured pins fade to grey) */
-.map iframe{display:block;width:100%;height:100%;min-height:520px;border:0;filter:grayscale(.9) sepia(.12) contrast(.95)}
+.map iframe{display:block;width:100%;height:100%;min-height:520px;border:0;}
 .map-pin{position:absolute;left:50%;top:50%;width:max-content;z-index:2;pointer-events:none;display:flex;flex-direction:column;align-items:center;transform:translate(-50%,calc(-100% + 7px))}
 .mp-card{display:flex;align-items:center;gap:10px;background:var(--card);border:1.5px solid var(--rust);border-radius:14px;padding:8px 14px 8px 8px;box-shadow:0 14px 30px -12px rgba(42,33,28,.55);white-space:nowrap;position:relative}
 .mp-card::after{content:"";position:absolute;left:50%;bottom:-8px;width:14px;height:14px;background:var(--card);border-right:1.5px solid var(--rust);border-bottom:1.5px solid var(--rust);transform:translateX(-50%) rotate(45deg)}
