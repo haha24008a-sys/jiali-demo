@@ -265,7 +265,7 @@ html.snap{scroll-snap-type:y mandatory;scroll-padding-top:0}
   .sec{padding:72px 0}
   .story{padding:96px 7vw}
   .mark{letter-spacing:.14em;font-size:10.5px}
-  .hero::after{background:linear-gradient(180deg,rgba(246,242,235,.25),rgba(246,242,235,.55) 30%,rgba(246,242,235,.5) 50%,rgba(246,242,235,.08) 75%)}
-  .hero,.snap .hero{align-items:flex-start;padding-top:32svh} /* text sits about a third down, below the header logo */
+  .hero::after{background:linear-gradient(0deg,rgba(246,242,235,.7),rgba(246,242,235,.45) 28%,rgba(246,242,235,0) 55%)}
+  .hero,.snap .hero{align-items:flex-end;padding-top:60px;padding-bottom:9svh} /* phones: headline + Order now sit near the bottom of the video */
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
