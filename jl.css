@@ -2,7 +2,8 @@
 :root{--bg:#f6f2eb;--card:#fbf9f5;--line:#e3d9cc;--ink:#2a211c;--muted:#76685d;--rust:#8a3a1c;--rust2:#c2582a;
   --serif:'Cormorant Garamond',Georgia,serif;--sans:'Manrope',system-ui,sans-serif;--ease:cubic-bezier(.2,.7,.2,1)}
 *{box-sizing:border-box}
-html{scroll-behavior:smooth;scroll-padding-top:64px}
+html{scroll-behavior:smooth;scroll-padding-top:calc(64px + var(--bar,0px))}
+html:has(.sale-bar){--bar:26px} /* sale countdown strip under the header */
 body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.65 var(--sans);-webkit-font-smoothing:antialiased}
 img{max-width:100%;display:block}
 a{color:inherit}
@@ -67,7 +68,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 /* ---------- product picks ---------- */
 .sec{padding:100px 0}
 .sec h1,.sec h2{font-size:clamp(2.1rem,3.8vw,3.2rem)}
-.page{padding-top:60px}
+.page{padding-top:calc(60px + var(--bar,0px))}
 .pills{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;margin:30px 0 26px;padding:2px}
 .pills::-webkit-scrollbar{display:none}
 .pills button{flex:none;border:1px solid var(--line);background:none;border-radius:999px;padding:10px 18px;font:600 10.5px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--muted);transition:.2s}
@@ -248,7 +249,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 
 /* ---------- home: one screen per section. Each section fills the screen (svh = visible height on phones) and scrolling snaps to it ---------- */
 html.snap{scroll-snap-type:y mandatory;scroll-padding-top:0}
-.snap main>section{min-height:100svh;scroll-snap-align:start;padding-top:60px} /* 60px = fixed header */
+.snap main>section{min-height:100svh;scroll-snap-align:start;padding-top:calc(60px + var(--bar,0px))} /* 60px = fixed header */
 .snap .foot{scroll-snap-align:end}
 .snap .sec,.snap .story{display:flex;flex-direction:column;justify-content:center}
 .snap .sec{padding-bottom:24px}
@@ -318,4 +319,4 @@ html.snap{scroll-snap-type:y mandatory;scroll-padding-top:0}
 .bean-minis small{display:block;font-size:10.5px;color:var(--muted);padding:3px 4px 0}
 @media (max-width:600px){.bean-minis{gap:10px;margin-top:14px}.bean-minis button{padding:6px 6px 9px}.bean-minis figure{aspect-ratio:16/10;margin-bottom:7px}.bean-minis img{transform:scale(1.3)}#beans .link{margin-top:16px}}
 .pc-p s,.bean-minis s{font-weight:400;color:#c0392b;margin-right:4px}
-.sale-bar{position:absolute;top:100%;left:0;right:0;margin:0;padding:6px 10px;background:var(--rust);color:#fff;text-align:center;font:500 11px/1.3 var(--sans);letter-spacing:.06em}.sale-bar time{font-variant-numeric:tabular-nums;font-weight:600}
+.sale-bar{position:absolute;top:100%;left:0;right:0;height:26px;box-sizing:border-box;margin:0;padding:6px 10px;white-space:nowrap;background:var(--rust);color:#fff;text-align:center;font:500 11px/1.3 var(--sans);letter-spacing:.06em}.sale-bar time{font-variant-numeric:tabular-nums;font-weight:600}
