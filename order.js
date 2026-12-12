@@ -21,6 +21,7 @@
     if (l.shot) bits.push('extra shot');
     if (l.beans === 'so') bits.push('SO-Colombia beans');
     if (l.sugar && l.sugar !== 'normal') bits.push(l.sugar);
+    if (m.bag) bits.push('250g', l.roast, l.grind);
     return bits.join(', '); };
 
   // weekday-night deal: 10% off matcha drinks when pickup is Mon-Fri (weekday hours are 7-10pm only)
@@ -106,13 +107,15 @@
     return `<li>
       <div class="ln"><img src="${window.JL_MENU.photo(m, l.temp)}" alt=""><b>${esc(m.name)}</b><span>${money(unit(l) * l.qty)}</span></div>
       <div class="lo">
-        ${temps.length > 1 ? `<div class="seg" role="group" aria-label="Hot or iced">${temps.map(t => `<button type="button" data-i="${i}" data-temp="${t}" aria-pressed="${l.temp === t}">${t}</button>`).join('')}</div>` : `<span class="only">${l.temp}</span>`}
+        ${temps.length > 1 ? `<div class="seg" role="group" aria-label="Hot or iced">${temps.map(t => `<button type="button" data-i="${i}" data-temp="${t}" aria-pressed="${l.temp === t}">${t}</button>`).join('')}</div>` : `<span class="only">${m.bag ? '250g bag' : l.temp}</span>`}
         <div class="qty"><button type="button" data-i="${i}" data-q="-1" aria-label="One less ${esc(m.name)}">−</button><span>${l.qty}</span><button type="button" data-i="${i}" data-q="1" aria-label="One more ${esc(m.name)}">+</button></div>
       </div>
+      ${m.bag ? `<div class="lo opts">${[['roast', window.JL_MENU.ROASTS], ['grind', window.JL_MENU.GRINDS]].map(([k, os]) =>
+        `<label class="opt">${k} <select data-i="${i}" data-k="${k}">${os.map(o => `<option ${l[k] === o ? 'selected' : ''}>${o}</option>`).join('')}</select></label>`).join('')}</div>` : ''}
       ${m.oat || m.shot || m.beans || m.sugar ? `<div class="lo opts">
         ${m.oat ? chk('oat', m.oat === 2 ? 'oat milk (both) +$1' : 'oat milk +$0.50') : ''}
         ${m.shot ? chk('shot', 'extra shot +$1') : ''}
-        ${m.beans ? `<label class="opt">beans <select data-i="${i}" data-k="beans"><option value="house">Little Habor house blend</option><option value="so" ${l.beans === 'so' ? 'selected' : ''}>SO-Colombia${m.beans === 'paid' ? ' +$0.50' : ''}</option></select></label>` : ''}
+        ${m.beans ? `<label class="opt">beans <select data-i="${i}" data-k="beans"><option value="house">Little Harbour house blend</option><option value="so" ${l.beans === 'so' ? 'selected' : ''}>SO-Colombia${m.beans === 'paid' ? ' +$0.50' : ''}</option></select></label>` : ''}
         ${m.sugar ? `<label class="opt">sugar <select data-i="${i}" data-k="sugar">${m.sugar.map(s => `<option ${l.sugar === s ? 'selected' : ''}>${s}</option>`).join('')}</select></label>` : ''}
       </div>` : ''}</li>`;
   };
@@ -140,15 +143,17 @@
 
   const toast = msg => { const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2600); };
 
-  // o = options picked on a menu card's Customise panel: { oat, shot, beans: 'so', sugar }
+  // o = options picked on a menu card's Customise panel: { oat, shot, beans: 'so', sugar }, or a bean bag's sheet: { roast, grind, qty }
   const add = (id, want, o = {}) => {
     const m = byId[id]; if (!m) return;
     const temp = want && m[want] !== undefined ? want : m.iced !== undefined ? 'iced' : 'hot';
     const line = { id, temp, qty: 1, oat: !!(m.oat && o.oat), shot: !!(m.shot && o.shot), beans: m.beans && o.beans === 'so' ? 'so' : undefined,
       sugar: m.sugar ? (m.sugar.includes(o.sugar) ? o.sugar : 'normal') : undefined };
+    const { ROASTS, GRINDS } = window.JL_MENU;
+    if (m.bag) Object.assign(line, { qty: Math.max(1, Math.min(20, o.qty | 0 || 1)), roast: ROASTS.includes(o.roast) ? o.roast : ROASTS[0], grind: GRINDS.includes(o.grind) ? o.grind : GRINDS[0] });
     const hit = cart.find(l => l.id === id && l.temp === temp && !!l.oat === line.oat && !!l.shot === line.shot
-      && (l.beans === 'so') === (line.beans === 'so') && (l.sugar || 'normal') === (line.sugar || 'normal'));
-    hit ? hit.qty++ : cart.push(line);
+      && (l.beans === 'so') === (line.beans === 'so') && (l.sugar || 'normal') === (line.sugar || 'normal') && l.roast === line.roast && l.grind === line.grind);
+    hit ? hit.qty += line.qty : cart.push(line);
     $('sent').hidden = true; render(); toast(`${m.name} added · ${cart.reduce((s, l) => s + l.qty, 0)} in your order`);
     fab.classList.remove('bump'); void fab.offsetWidth; fab.classList.add('bump');
   };
@@ -273,6 +278,6 @@
   console.assert(crc16('123456789') === '29B1', 'PayNow CRC wrong');
 
   // self-check: every price used in the cart is a real number
-  console.assert(Object.values(byId).every(m => [m.hot, m.iced].some(p => typeof p === 'number')), 'menu item without a price');
+  console.assert(Object.values(byId).every(m => [m.hot, m.iced, m.bag].some(p => typeof p === 'number')), 'menu item without a price');
   render();
 })();

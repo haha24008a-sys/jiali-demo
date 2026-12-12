@@ -55,7 +55,17 @@
     // --- deal ---
     { id: 'deal', cat: 'deal', name: '2 for $10: Ice Mocha + Ice Matcha', iced: 10, badge: 'Limited', img: { iced: P('eV1uKH0SQNpureeufJUz') }, fb: 'jiali-06',
       desc: 'One Ice Mocha and one Ice Matcha for $10. Oat milk +$0.50 each.', oat: 2, sugar: SUGAR3 },
+    // --- coffee beans: retail 250g bags (prices from Jia Li, 2026-12-12)
+    { id: 'harbour', cat: 'beans', name: 'Little Harbour', bag: 15, badge: 'Blend', img: { bag: P('bag-little-harbour') }, fb: 'jiali-38',
+      desc: 'A balanced, comforting daily cup bringing together coffees from Brazil, Guatemala and Colombia through a mix of pulped natural and fully washed processing. Expect rich dark cherries and sweet red apples, with a smooth hazelnut finish.',
+      info: { kind: 'Signature blend', rows: [['Origin', 'Brazil, Colombia, Guatemala'], ['Farm', 'Cerrado, Quebraditas, Baja Verapaz'], ['Process', 'Mixed (pulped natural + fully washed)']],
+        notes: [['Chocolate', '#6b3f22'], ['Roasted Almond', '#b8693a'], ['Black Plum', '#5b3a8c']] } },
+    { id: 'naranja', cat: 'beans', name: 'Naranja Salsa', bag: 20, badge: 'Single origin', img: { bag: P('bag-naranja') }, fb: 'jiali-38',
+      desc: 'Grown at 1,900 MASL at Finca Quebraditas in Oporapa, Huila, Colombia, this Orange Bourbon lot is crafted using a Washed Double Anaerobic Thermal Shock process. The result is a vibrant, fruit-forward cup bursting with white nectarines, candied orange and sweet pineapples: juicy, expressive and clean from start to finish.',
+      info: { kind: 'Single origin', rows: [['Origin', 'Colombia'], ['Region', 'Oporapa, Huila'], ['Altitude', '1,900 MASL'], ['Farm', 'Finca Quebraditas'], ['Varietal', 'Orange Bourbon'], ['Process', 'Washed Double Anaerobic Thermal Shock']],
+        notes: [['White Nectarine', '#eea77a'], ['Candied Orange', '#e27522'], ['Pineapple', '#e3b92f']] } },
   ];
+  const ROASTS = ['espresso roast', 'filter roast'], GRINDS = ['whole bean', 'espresso grind', 'filter grind', 'french press grind'];
   const byId = Object.fromEntries(M.map(m => [m.id, m]));
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const pr = n => n === undefined ? '–' : (n % 1 ? n.toFixed(2).replace(/0$/, '') : n);
@@ -88,7 +98,7 @@
     const go = () => { const t = img.naturalWidth && palette(img); if (t) { card.style.setProperty('--c1', t[0]); card.style.setProperty('--c2', t[1]); } };
     img.complete ? go() : img.addEventListener('load', go, { once: true });
   };
-  window.JL_MENU = { items: M, byId, esc, imgTag, photo, unit, tint };
+  window.JL_MENU = { items: M, byId, esc, imgTag, photo, unit, tint, ROASTS, GRINDS };
 
   // ---------- shop: category pills + product cards (home carousel, menu page grid) ----------
   const shop = document.getElementById('shop');
@@ -98,7 +108,8 @@
       ['signature', 'Iced Signature', m => m.cat === 'signature', 'iced'],
       ['matcha', 'Matcha Series', m => m.cat === 'matcha', 'iced'],
       ['tea', 'Tea Series', m => m.cat === 'tea', 'iced'],
-      ['deal', 'Deals', m => m.cat === 'deal', 'iced']];
+      ['deal', 'Deals', m => m.cat === 'deal', 'iced'],
+      ['beans', 'Coffee Beans', m => m.cat === 'beans', 'bag']];
     const pills = shop.querySelector('.pills'), list = shop.querySelector('.cards'), dots = shop.querySelector('.dots');
     pills.innerHTML = CATS.map(([c, l]) => `<button type="button" data-cat="${c}" aria-pressed="false">${l}</button>`).join('');
     const money = n => 'S$' + n.toFixed(2);
@@ -113,7 +124,7 @@
         <figure>${imgTag(m, temp)}</figure>
         <h3>${esc(m.name)}${m.badge ? ` <em>${m.badge}</em>` : ''}</h3><p>${esc(m.desc)}</p>
         <div class="pc-f"><span class="pc-p">${money(m[temp])}</span>
-          ${og ? `<button type="button" class="pc-c" aria-expanded="false">Customise</button>` : ''}
+          ${m.info ? `<button type="button" class="pc-c" data-info="${m.id}">Details</button>` : og ? `<button type="button" class="pc-c" aria-expanded="false">Customise</button>` : ''}
           <button type="button" class="pc-a" data-add="${m.id}" data-temp="${temp}" data-opts="{}" aria-label="Add ${esc(m.name)} to cart">+</button></div>
         ${og ? `<div class="pc-o" hidden>${og}</div>` : ''}</article>`; };
     // a card's Customise picks: sync pressed buttons, price, photo and what its + button adds
@@ -122,6 +133,8 @@
       el.querySelector('.pc-p').textContent = money(unit({ id: m.id, temp, ...st }));
       Object.assign(el.querySelector('.pc-a').dataset, { temp }); };
     list.addEventListener('click', e => {
+      const inf = e.target.closest('[data-info], .pc figure, .pc h3'), bean = inf && byId[inf.dataset.info || inf.closest('.pc').dataset.id];
+      if (bean && bean.info) return sheet(bean);
       const c = e.target.closest('.pc-c'); if (c) { const o = c.closest('.pc').querySelector('.pc-o'), on = o.hidden;
         o.hidden = !on; c.setAttribute('aria-expanded', on); c.closest('.pc').classList.toggle('open', on); return; }
       const b = e.target.closest('[data-o]'); if (!b) return; const el = b.closest('.pc'), add = el.querySelector('.pc-a');
@@ -154,6 +167,43 @@
     pick(CATS.some(x => x[0] === location.hash.slice(1)) ? location.hash.slice(1) : 'hot');
     console.assert(CATS.every(([, , t]) => M.some(t)), 'shop: an empty category');
   }
+
+  // ---------- coffee bean detail sheet (origin, farm, process, tasting notes, roast/grind/qty) ----------
+  let dlg;
+  const sheet = m => {
+    if (!dlg) { dlg = document.createElement('dialog'); dlg.className = 'bs'; dlg.setAttribute('aria-labelledby', 'bsT'); document.body.append(dlg);
+      dlg.addEventListener('click', e => {
+        if (e.target === dlg || e.target.closest('.bs-x')) return dlg.close();
+        const add = dlg.querySelector('[data-add]'), st = JSON.parse(add.dataset.opts), b = e.target.closest('[data-r],[data-q]');
+        if (b && b.dataset.r) st.roast = b.dataset.r;
+        if (b && b.dataset.q) st.qty = Math.max(1, Math.min(20, st.qty + +b.dataset.q));
+        if (b) paint(st);
+        if (e.target.closest('[data-add]')) setTimeout(() => dlg.close(), 450); });
+      dlg.addEventListener('change', e => { const st = JSON.parse(dlg.querySelector('[data-add]').dataset.opts); st.grind = e.target.value; paint(st); }); }
+    const i = m.info;
+    dlg.innerHTML = `<button type="button" class="bs-x" aria-label="Close">×</button>
+      <figure>${imgTag(m, 'bag')}</figure>
+      <div class="bs-b"><span class="bs-k">${esc(i.kind)}</span><h2 id="bsT">${esc(m.name)}</h2><p>${esc(m.desc)}</p>
+        <dl>${i.rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}
+          <div><dt>Tasting notes</dt><dd class="bs-n">${i.notes.map(([n, c]) => `<span><i style="background:${c}"></i>${n}</span>`).join('')}</dd></div></dl></div>
+      <div class="bs-o">
+        <div><span>Roast</span><div class="bs-seg">${ROASTS.map(r => `<button type="button" data-r="${r}">${r.split(' ')[0]}</button>`).join('')}</div></div>
+        <div><span>Weight</span><b class="bs-pill">250g</b></div>
+        <div><label for="bsG">Grind size</label><select id="bsG">${GRINDS.map(g => `<option value="${g}">${g[0].toUpperCase() + g.slice(1)}</option>`).join('')}</select></div>
+        <div><span>Quantity</span><div class="bs-q"><button type="button" data-q="-1" aria-label="One less bag">−</button><output>1</output><button type="button" data-q="1" aria-label="One more bag">+</button></div></div>
+        <button type="button" class="bs-add" data-add="${m.id}" data-temp="bag" data-opts="{}"></button></div>`;
+    paint({ roast: ROASTS[0], grind: GRINDS[0], qty: 1 });
+    dlg.showModal(); dlg.scrollTop = 0; };
+  const paint = st => { const add = dlg.querySelector('[data-add]'), m = byId[add.dataset.add];
+    add.dataset.opts = JSON.stringify(st); add.textContent = `Add to order · S$${(m.bag * st.qty).toFixed(2)}`;
+    dlg.querySelectorAll('[data-r]').forEach(b => b.setAttribute('aria-pressed', b.dataset.r === st.roast));
+    dlg.querySelector('#bsG').value = st.grind; dlg.querySelector('.bs-q output').textContent = st.qty; };
+
+  // home 'About our beans': a tappable photo tile per bag, opening the same detail sheet
+  const minis = document.querySelector('[data-bean-minis]');
+  if (minis) { minis.innerHTML = M.filter(m => m.info).map(m => `<button type="button" data-info="${m.id}" aria-label="${esc(m.name)} details">
+      <figure>${imgTag(m, 'bag')}</figure><b>${esc(m.name)}</b><small>${esc(m.info.kind)} · S$${m.bag.toFixed(2)}</small></button>`).join('');
+    minis.addEventListener('click', e => { const b = e.target.closest('[data-info]'); b && sheet(byId[b.dataset.info]); }); }
 
   // ---------- matcha page cards ----------
   const grid = document.getElementById('matchaGrid');
