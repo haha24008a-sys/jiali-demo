@@ -24,12 +24,11 @@
     if (m.bag) bits.push('250g', l.roast, l.grind);
     return bits.join(', '); };
 
-  // weekday-night deal: 10% off matcha drinks when pickup is Mon-Fri (weekday hours are 7-10pm only)
+  // sale discount (menu.js SALE): 10% off every line except the Deals tab, until the sale ends
   const sub = () => cart.reduce((s, l) => s + unit(l) * l.qty, 0);
-  const off = () => { const day = ($('coTime').value || '').split('|')[0]; if (!day) return 0;
-    const wd = new Date(day + 'T12:00').getDay(); if (wd < 1 || wd > 5) return 0;
-    return Math.round(cart.reduce((s, l) => s + (byId[l.id].cat === 'matcha' ? unit(l) * l.qty : 0), 0) * 10) / 100; };
-  const OFF_LABEL = 'Weekday matcha 10% off';
+  const { SALE, onSale } = window.JL_MENU;
+  const off = () => Math.round(cart.reduce((s, l) => s + (onSale(byId[l.id]) ? unit(l) * l.qty : 0), 0) * SALE.pct) / 100;
+  const OFF_LABEL = SALE.label;
 
   // ---- UI ----
   document.body.insertAdjacentHTML('beforeend', `

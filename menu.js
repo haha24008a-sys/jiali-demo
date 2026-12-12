@@ -98,7 +98,22 @@
     const go = () => { const t = img.naturalWidth && palette(img); if (t) { card.style.setProperty('--c1', t[0]); card.style.setProperty('--c2', t[1]); } };
     img.complete ? go() : img.addEventListener('load', go, { once: true });
   };
-  window.JL_MENU = { items: M, byId, esc, imgTag, photo, unit, tint, ROASTS, GRINDS };
+  // sale: 10% off everything except the Deals tab, until the end of Sun 7 Mar 2027 (Singapore time)
+  const SALE = { pct: 10, until: Date.parse('2027-03-08T00:00:00+08:00'), label: '10% off everything' };
+  const onSale = m => Date.now() < SALE.until && m.cat !== 'deal';
+  const salePrice = (m, n) => onSale(m) ? Math.round(n * (100 - SALE.pct)) / 100 : n;
+  const priceHtml = (m, n) => onSale(m) ? `<s>S$${n.toFixed(2)}</s> S$${salePrice(m, n).toFixed(2)}` : `S$${n.toFixed(2)}`;
+  window.JL_MENU = { items: M, byId, esc, imgTag, photo, unit, tint, ROASTS, GRINDS, SALE, onSale, salePrice };
+
+  // sale countdown strip, hung under the fixed header; removes itself when the sale ends
+  const top = document.getElementById('top');
+  if (top && Date.now() < SALE.until) {
+    top.insertAdjacentHTML('beforeend', `<p class="sale-bar" role="status"><b>${SALE.label}</b> · ends in <time></time></p>`);
+    const bar = top.querySelector('.sale-bar'), t = bar.querySelector('time'), pad = n => String(n).padStart(2, '0');
+    const tick = () => { const s = Math.floor((SALE.until - Date.now()) / 1000);
+      if (s <= 0) { bar.remove(); clearInterval(iv); return; }
+      t.textContent = `${Math.floor(s / 86400)}d ${pad(Math.floor(s / 3600) % 24)}h ${pad(Math.floor(s / 60) % 60)}m ${pad(s % 60)}s`; };
+    const iv = setInterval(tick, 1000); tick(); }
 
   // ---------- shop: category pills + product cards (home carousel, menu page grid) ----------
   const shop = document.getElementById('shop');
@@ -123,14 +138,14 @@
       return `<article class="pc" data-id="${m.id}" data-temp="${temp}">
         <figure>${imgTag(m, temp)}</figure>
         <h3>${esc(m.name)}${m.badge ? ` <em>${m.badge}</em>` : ''}</h3><p>${esc(m.desc)}</p>
-        <div class="pc-f"><span class="pc-p">${money(m[temp])}</span>
+        <div class="pc-f"><span class="pc-p">${priceHtml(m, m[temp])}</span>
           ${m.info ? `<button type="button" class="pc-c" data-info="${m.id}">Details</button>` : og ? `<button type="button" class="pc-c" aria-expanded="false">Customise</button>` : ''}
           <button type="button" class="pc-a" data-add="${m.id}" data-temp="${temp}" data-opts="{}" aria-label="Add ${esc(m.name)} to cart">+</button></div>
         ${og ? `<div class="pc-o" hidden>${og}</div>` : ''}</article>`; };
     // a card's Customise picks: sync pressed buttons, price, photo and what its + button adds
     const sync = el => { const m = byId[el.dataset.id], st = JSON.parse(el.querySelector('.pc-a').dataset.opts), temp = el.dataset.temp;
       el.querySelectorAll('[data-o]').forEach(b => b.setAttribute('aria-pressed', (b.dataset.o === 'temp' ? temp : st[b.dataset.o] || (b.dataset.o === 'sugar' ? 'normal' : '')) === b.dataset.v));
-      el.querySelector('.pc-p').textContent = money(unit({ id: m.id, temp, ...st }));
+      el.querySelector('.pc-p').innerHTML = priceHtml(m, unit({ id: m.id, temp, ...st }));
       Object.assign(el.querySelector('.pc-a').dataset, { temp }); };
     list.addEventListener('click', e => {
       const inf = e.target.closest('[data-info], .pc figure, .pc h3'), bean = inf && byId[inf.dataset.info || inf.closest('.pc').dataset.id];
@@ -195,14 +210,14 @@
     paint({ roast: ROASTS[0], grind: GRINDS[0], qty: 1 });
     dlg.showModal(); dlg.scrollTop = 0; };
   const paint = st => { const add = dlg.querySelector('[data-add]'), m = byId[add.dataset.add];
-    add.dataset.opts = JSON.stringify(st); add.textContent = `Add to order · S$${(m.bag * st.qty).toFixed(2)}`;
+    add.dataset.opts = JSON.stringify(st); add.textContent = `Add to order · S$${(salePrice(m, m.bag) * st.qty).toFixed(2)}`;
     dlg.querySelectorAll('[data-r]').forEach(b => b.setAttribute('aria-pressed', b.dataset.r === st.roast));
     dlg.querySelector('#bsG').value = st.grind; dlg.querySelector('.bs-q output').textContent = st.qty; };
 
   // home 'About our beans': a tappable photo tile per bag, opening the same detail sheet
   const minis = document.querySelector('[data-bean-minis]');
   if (minis) { minis.innerHTML = M.filter(m => m.info).map(m => `<button type="button" data-info="${m.id}" aria-label="${esc(m.name)} details">
-      <figure>${imgTag(m, 'bag')}</figure><b>${esc(m.name)}</b><small>${esc(m.info.kind)} · S$${m.bag.toFixed(2)}</small></button>`).join('');
+      <figure>${imgTag(m, 'bag')}</figure><b>${esc(m.name)}</b><small>${esc(m.info.kind)} · ${priceHtml(m, m.bag)}</small></button>`).join('');
     minis.addEventListener('click', e => { const b = e.target.closest('[data-info]'); b && sheet(byId[b.dataset.info]); }); }
 
   // ---------- matcha page cards ----------
