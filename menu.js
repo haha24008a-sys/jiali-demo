@@ -135,7 +135,7 @@
         m.shot && grp('shot', 'Caffeine boost', [['', 'Standard'], ['1', 'Extra shot +$1']]),
         m.beans && grp('beans', 'Beans', [['', 'House blend'], ['so', `SO-Colombia${m.beans === 'paid' ? ' +$0.50' : ''}`]]),
         m.sugar && grp('sugar', 'Sweetness', m.sugar.map(x => [x, x[0].toUpperCase() + x.slice(1)]))].filter(Boolean).join('');
-      return `<article class="pc" data-id="${m.id}" data-temp="${temp}">
+      return `<article class="pc" data-id="${m.id}" data-temp="${temp}">${onSale(m) ? `<span class="sale-tag" aria-label="${SALE.pct}% off">−${SALE.pct}%</span>` : ''}
         <figure>${imgTag(m, temp)}</figure>
         <h3>${esc(m.name)}${m.badge ? ` <em>${m.badge}</em>` : ''}</h3><p>${esc(m.desc)}</p>
         <div class="pc-f"><span class="pc-p">${priceHtml(m, m[temp])}</span>
