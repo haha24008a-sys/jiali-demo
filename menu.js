@@ -56,10 +56,10 @@
     { id: 'deal', cat: 'deal', name: '2 for $10: Ice Mocha + Ice Matcha', iced: 10, badge: 'Limited', img: { iced: P('eV1uKH0SQNpureeufJUz') }, fb: 'jiali-06',
       desc: 'One Ice Mocha and one Ice Matcha for $10. Oat milk +$0.50 each.', oat: 2, sugar: SUGAR3 },
     // --- coffee beans: retail 250g bags (prices from Jia Li, 2026-12-12)
-    { id: 'harbour', cat: 'beans', name: 'Little Harbour', bag: 15, badge: 'Blend', img: { bag: P('bag-little-harbour') }, fb: 'jiali-38',
+    { id: 'harbour', cat: 'beans', name: 'Little Habor', bag: 15, badge: 'Blend', img: { bag: P('bag-little-harbour') }, fb: 'jiali-38',
       desc: 'A balanced, comforting daily cup bringing together coffees from Brazil, Guatemala and Colombia through a mix of pulped natural and fully washed processing. Expect rich dark cherries and sweet red apples, with a smooth hazelnut finish.',
       info: { kind: 'Signature blend', rows: [['Origin', 'Brazil, Colombia, Guatemala'], ['Farm', 'Cerrado, Quebraditas, Baja Verapaz'], ['Process', 'Mixed (pulped natural + fully washed)']],
-        notes: [['Chocolate', '#6b3f22'], ['Roasted Almond', '#b8693a'], ['Black Plum', '#5b3a8c']] } },
+        notes: [['Dark Cherries', '#6e1423'], ['Red Apples', '#c8302c'], ['Hazelnuts', '#a0703c']] } },
     { id: 'naranja', cat: 'beans', name: 'Naranja Salsa', bag: 20, badge: 'Single origin', img: { bag: P('bag-naranja') }, fb: 'jiali-38',
       desc: 'Grown at 1,900 MASL at Finca Quebraditas in Oporapa, Huila, Colombia, this Orange Bourbon lot is crafted using a Washed Double Anaerobic Thermal Shock process. The result is a vibrant, fruit-forward cup bursting with white nectarines, candied orange and sweet pineapples: juicy, expressive and clean from start to finish.',
       info: { kind: 'Single origin', rows: [['Origin', 'Colombia'], ['Region', 'Oporapa, Huila'], ['Altitude', '1,900 MASL'], ['Farm', 'Finca Quebraditas'], ['Varietal', 'Orange Bourbon'], ['Process', 'Washed Double Anaerobic Thermal Shock']],

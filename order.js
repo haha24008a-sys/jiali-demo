@@ -115,7 +115,7 @@
       ${m.oat || m.shot || m.beans || m.sugar ? `<div class="lo opts">
         ${m.oat ? chk('oat', m.oat === 2 ? 'oat milk (both) +$1' : 'oat milk +$0.50') : ''}
         ${m.shot ? chk('shot', 'extra shot +$1') : ''}
-        ${m.beans ? `<label class="opt">beans <select data-i="${i}" data-k="beans"><option value="house">Little Harbour house blend</option><option value="so" ${l.beans === 'so' ? 'selected' : ''}>SO-Colombia${m.beans === 'paid' ? ' +$0.50' : ''}</option></select></label>` : ''}
+        ${m.beans ? `<label class="opt">beans <select data-i="${i}" data-k="beans"><option value="house">Little Habor house blend</option><option value="so" ${l.beans === 'so' ? 'selected' : ''}>SO-Colombia${m.beans === 'paid' ? ' +$0.50' : ''}</option></select></label>` : ''}
         ${m.sugar ? `<label class="opt">sugar <select data-i="${i}" data-k="sugar">${m.sugar.map(s => `<option ${l.sugar === s ? 'selected' : ''}>${s}</option>`).join('')}</select></label>` : ''}
       </div>` : ''}</li>`;
   };
