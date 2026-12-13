@@ -35,3 +35,13 @@ exception when duplicate_object then null; end $$;
 
 -- 2026-12-13: customer WhatsApp number (SG mobile, 8 digits) so staff can message "ready for pickup"
 alter table public.orders add column if not exists phone text check (phone ~ '^[89][0-9]{7}$');
+
+-- 2026-12-13: website checkout calls this so the customer gets their order number back (anon still can't read orders)
+create or replace function public.place_order(o jsonb) returns text
+language sql security definer set search_path = public as $$
+  insert into public.orders (name, phone, items, total, day, pickup, note)
+  values (o->>'name', nullif(o->>'phone', ''), o->'items', (o->>'total')::numeric, (o->>'day')::date, (o->>'pickup')::int, nullif(o->>'note', ''))
+  returning code;
+$$;
+revoke all on function public.place_order(jsonb) from public;
+grant execute on function public.place_order(jsonb) to anon, authenticated;

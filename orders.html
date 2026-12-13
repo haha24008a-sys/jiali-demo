@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="jl.css?v=57">
+<link rel="stylesheet" href="jl.css?v=58">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -35,7 +35,7 @@
 
 <script src="menu.js?v=16"></script>
 <script src="db.js"></script>
-<script src="order.js?v=5"></script>
+<script src="order.js?v=6"></script>
 <script src="jl.js?v=7"></script>
 <script>
 // shortcut: history lives in this browser's localStorage (jiali-mine); live "ready" status needs a customer lookup in Supabase, add when Jia Li wants it
@@ -43,7 +43,7 @@
   const { esc } = window.JL_MENU, money = n => 'S$' + n.toFixed(2);
   let mine = []; try { mine = JSON.parse(localStorage.getItem('jiali-mine')) || []; } catch { mine = []; }
   document.getElementById('mine').innerHTML = mine.length ? mine.map(o => `<article class="ord">
-    <div class="ord-h"><div><h2>${esc(o.name)}</h2><small>${new Date(o.at).toLocaleString('en-SG', { dateStyle: 'medium', timeStyle: 'short' })} · Pickup ${esc(o.when)}</small></div>
+    <div class="ord-h"><div><h2>${esc(o.name)}${o.code ? ` · ${esc(o.code)}` : ''}</h2><small>${new Date(o.at).toLocaleString('en-SG', { dateStyle: 'medium', timeStyle: 'short' })} · Pickup ${esc(o.when)}</small></div>
       <span class="st${o.saved ? '' : ' wa'}">${o.saved ? 'Received' : 'Sent on WhatsApp'}</span></div>
     <ul>${o.items.map(i => `<li><span>${esc(i.n)}${i.d ? ` <small>${esc(i.d)}</small>` : ''}</span><span>${money(i.p)}</span></li>`).join('')}</ul>
     <div class="ord-t"><span>Total</span><b>${money(o.total)}</b></div></article>`).join('')

@@ -67,6 +67,7 @@
         <p class="fine">Or PayNow to <b>${PAYNOW.show}</b> (${PAYNOW.name}). Show your payment screen when you collect.</p>
       </div>
       <h3 id="sentT" tabindex="-1">Thank you for ordering!</h3>
+      <p id="sentCode" class="code"></p>
       <p id="sentMsg"></p>
       <p><a id="sentLink" class="walink" target="_blank" rel="noopener">Send this order on WhatsApp</a></p>
       <ul class="rcpt" id="rcpt"></ul>
@@ -208,7 +209,7 @@
     $('coPhoneErr').textContent = phone ? '' : 'Please add a Singapore mobile number, like 8123 4567.';
     $('coPhone').setAttribute('aria-invalid', !phone); if (!phone) return $('coPhone').focus();
     const d = off(), total = sub() - d, when = $('coTime').selectedOptions[0].textContent;
-    const msg = ['Hi Jia Li! I would like to order for pickup:', '',
+    const lines = c => ['Hi Jia Li! I would like to order for pickup:', ...(c ? [`Order: ${c}`] : []), '',
       ...cart.map(l => { const d = desc(l); return `${l.qty}x ${byId[l.id].name}${d ? ` (${d})` : ''} ${money(unit(l) * l.qty)}`; }), '',
       ...(d ? [`${OFF_LABEL}: -${money(d)}`] : []), `Total: ${money(total)}`, `Name: ${name}`, `WhatsApp: ${phone}`, `Pickup: ${when}`,
       ...($('coNote').value.trim() ? [`Notes: ${$('coNote').value.trim()}`] : [])].join('\n');
@@ -218,7 +219,7 @@
       + `<li class="sum"><span>Total</span><span>${money(total)}</span></li>`;
     const snap = cart.map(l => ({ ...l }));
     btn.disabled = true; btn.textContent = 'Processing…';
-    const saved = await logOrder(name, total, phone);
+    const { saved, code } = await logOrder(name, total, phone), msg = lines(code);
     btn.disabled = false; btn.textContent = 'Checkout';
     $('sentLink').href = `https://wa.me/${WA}?text=${encodeURIComponent(msg)}`;
     $('sentLink').classList.toggle('must', !saved);
@@ -228,9 +229,10 @@
     last = { cart: snap, name };
     localStorage.setItem('jiali-last', JSON.stringify(last)); localStorage.setItem('jiali-name', name); localStorage.setItem('jiali-phone', phone);
     let mine = []; try { mine = JSON.parse(localStorage.getItem('jiali-mine')) || []; } catch { mine = []; }
-    mine.unshift({ at: Date.now(), name, when, total, saved, items: snap.map(l => ({ n: `${l.qty}x ${byId[l.id].name}`, d: desc(l), p: unit(l) * l.qty })) });
+    mine.unshift({ at: Date.now(), code, name, when, total, saved, items: snap.map(l => ({ n: `${l.qty}x ${byId[l.id].name}`, d: desc(l), p: unit(l) * l.qty })) });
     localStorage.setItem('jiali-mine', JSON.stringify(mine.slice(0, 20)));
     $('sentT').textContent = `Thank you for ordering, ${name}!`;
+    $('sentCode').textContent = code ? `Your order number is ${code}.` : '';
     $('rcpt').innerHTML = rcpt; $('sentTime').textContent = when;
     payQr(total, name);
     cart = [];
@@ -248,11 +250,17 @@
       day: day || new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Singapore' }), pickup: min ? +min : null,
       items: cart.map(l => { const d = desc(l).split(', ').filter(Boolean), m = byId[l.id];
         return { id: l.id, qty: l.qty, price: unit(l), temp: m.hot !== undefined && m.iced !== undefined ? l.temp : '', opts: d.filter(x => x !== l.temp) }; }) };
-    return fetch(`${db.url}/rest/v1/orders`, { method: 'POST', keepalive: true,
-      headers: { apikey: db.key, Authorization: `Bearer ${db.key}`, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
-      body: JSON.stringify(row) })
-      .then(r => { if (!r.ok) r.text().then(t => console.warn('Order not saved to dashboard:', r.status, t)); return r.ok; })
-      .catch(err => { console.warn('Order not saved to dashboard:', err); return false; });
+    const headers = { apikey: db.key, Authorization: `Bearer ${db.key}`, 'Content-Type': 'application/json' };
+    const fail = why => { console.warn('Order not saved to dashboard:', why); return { saved: false, code: '' }; };
+    // place_order (supabase.sql) inserts and hands back the order number; plain insert is the fallback if it's missing
+    return fetch(`${db.url}/rest/v1/rpc/place_order`, { method: 'POST', keepalive: true, headers, body: JSON.stringify({ o: row }) })
+      .then(async r => {
+        if (r.ok) return { saved: true, code: String(await r.json()) };
+        if (r.status !== 404) return fail(`${r.status} ${await r.text()}`);
+        const r2 = await fetch(`${db.url}/rest/v1/orders`, { method: 'POST', keepalive: true, headers: { ...headers, Prefer: 'return=minimal' }, body: JSON.stringify(row) });
+        return r2.ok ? { saved: true, code: '' } : fail(`${r2.status} ${await r2.text()}`);
+      })
+      .catch(fail);
   };
   const again = () => { cart = last.cart.map(l => ({ ...l })); $('sent').hidden = true; render(); $('coName').focus(); };
   $('same').onclick = again; $('repeat').onclick = again;

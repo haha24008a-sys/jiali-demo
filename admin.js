@@ -206,7 +206,7 @@
   };
 
   const counts = () => {
-    $('nOrders').textContent = orders.length;
+    $('nOrders').textContent = orders.filter(o => o.status === 'pending').length; // new orders still to start
     $('nQueue').textContent = orders.filter(o => ['pending', 'preparing', 'ready'].includes(o.status)).length;
   };
   const render = () => { counts(); if (view === 'dashboard') dashboard(); if (view === 'orders') table(); if (view === 'queue') queue(); };
@@ -233,7 +233,8 @@
     const adv = e.target.closest('[data-adv]'), ref = e.target.closest('[data-refund]'), f = e.target.closest('[data-f]');
     if (adv) { const o = orders.find(x => x.id === adv.dataset.adv), s = FLOW[FLOW.indexOf(o.status) + 1];
       update(o.id, s); toast(`${o.name}: ${LABEL[s].toLowerCase()}`); if (dlg.open) details(o.id);
-      if (s === 'ready' && o.phone) window.open(`https://wa.me/65${o.phone}?text=${encodeURIComponent(readyMsg(o))}`, '_blank', 'noopener');
+      if (s === 'ready') { if (!o.phone) toast(`${o.name}: no WhatsApp number on this order`);
+        else if (!window.open(`https://wa.me/65${o.phone}?text=${encodeURIComponent(readyMsg(o))}`, '_blank')) toast('Allow pop-ups for this site to send the WhatsApp'); }
       return; }
     if (ref) { const o = orders.find(x => x.id === ref.dataset.refund);
       if (confirm(`Refund ${money(o.total)} to ${o.name}? (This only marks it refunded. Pay the money back yourself, e.g. by PayNow.)`)) { update(o.id, 'refunded'); toast(`Refunded ${o.name}`); details(o.id); } return; }
