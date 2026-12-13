@@ -37,7 +37,8 @@
 
   // opened in WhatsApp when staff mark an order Ready; staff press Send
   const readyMsg = o => `Hi ${o.name}, your Jia Li Coffee Roaster order ${o.id} is ready for pickup at Blk 616 Choa Chu Kang St 62 #06-267. See you soon!`;
-  const today = () => orders.filter(o => o.day === sgDay());
+  // today = picked up today OR placed today (an evening order is often for tomorrow's pickup)
+  const today = () => orders.filter(o => o.day === sgDay() || sgDay(new Date(o.at)) === sgDay());
   const update = async (id, status) => {
     const o = orders.find(x => x.id === id); if (!o) return; const was = o.status;
     o.status = status; render();
@@ -63,7 +64,7 @@
 
   const dashboard = () => {
     const t = today(), live = t.filter(o => o.status !== 'refunded');
-    $('today').textContent = new Date().toLocaleDateString('en-SG', { timeZone: 'Asia/Singapore', weekday: 'long', day: 'numeric', month: 'long' }) + ' · pickup orders from the website';
+    $('today').textContent = new Date().toLocaleDateString('en-SG', { timeZone: 'Asia/Singapore', weekday: 'long', day: 'numeric', month: 'long' }) + ' · orders placed or picked up today';
     const tiles = [['orders', 'Total orders', t.length], ['pending', 'Waiting to start', t.filter(o => o.status === 'pending').length],
       ['pickup', 'Pickups still to come', t.filter(o => ['pending', 'preparing', 'ready'].includes(o.status)).length],
       ['revenue', 'Revenue', money(live.reduce((s, o) => s + o.total, 0))]];
@@ -73,10 +74,10 @@
     $('sbars').innerHTML = [...FLOW, 'refunded'].map(s => { const n = t.filter(o => o.status === s).length;
       return `<div class="sbar">${pill(s)}<div class="track" role="img" aria-label="${LABEL[s]}: ${n} of ${t.length}"><div class="fill" style="width:${n / max * 100}%;background:var(--${s})"></div></div><b>${n}</b></div>`; }).join('');
 
-    chart(live); sales(); insights();
+    chart(live.filter(o => o.day === sgDay())); sales(); insights();
 
-    const up = t.filter(o => ['pending', 'preparing', 'ready'].includes(o.status)).sort((a, b) => a.pickup - b.pickup).slice(0, 6);
-    $('next').innerHTML = up.length ? up.map(o => `<li><span class="t">${fmt(o.pickup)}</span><span class="who"><b>${esc(o.name)}</b><small>${o.items.map(itemLine).join(', ')}</small></span>${pill(o.status)}</li>`).join('')
+    const up = t.filter(o => ['pending', 'preparing', 'ready'].includes(o.status)).sort((a, b) => a.day.localeCompare(b.day) || a.pickup - b.pickup).slice(0, 6);
+    $('next').innerHTML = up.length ? up.map(o => `<li><span class="t">${when(o)}</span><span class="who"><b>${esc(o.name)}</b><small>${o.items.map(itemLine).join(', ')}</small></span>${pill(o.status)}</li>`).join('')
       : '<li class="empty">Nothing waiting. Time for a coffee yourself.</li>';
   };
 
