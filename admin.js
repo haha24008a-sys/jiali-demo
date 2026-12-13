@@ -25,7 +25,7 @@
   const itemLine = it => { const m = byId[it.id]; return `${it.qty}× ${m ? m.name : it.id}`; };
   const itemOpts = it => [it.temp, ...(it.opts || [])].filter(Boolean).join(', ');
   const fromRow = r => { const c = new Date(new Date(r.created_at).toLocaleString('en-US', { timeZone: 'Asia/Singapore' }));
-    return { id: r.code, db: r.id, name: r.name, items: r.items || [], total: +r.total, status: r.status, day: r.day, pickup: r.pickup,
+    return { id: r.code, db: r.id, name: r.name, phone: r.phone || '', items: r.items || [], total: +r.total, status: r.status, day: r.day, pickup: r.pickup,
       note: r.note || '', created: c.getHours() * 60 + c.getMinutes(), at: Date.parse(r.created_at), src: 'web' }; };
   let orders = [];
   const loadAll = async () => {
@@ -35,6 +35,8 @@
     orders = data.map(fromRow); render();
   };
 
+  // opened in WhatsApp when staff mark an order Ready; staff press Send
+  const readyMsg = o => `Hi ${o.name}, your Jia Li Coffee Roaster order ${o.id} is ready for pickup at Blk 616 Choa Chu Kang St 62 #06-267. See you soon!`;
   const today = () => orders.filter(o => o.day === sgDay());
   const update = async (id, status) => {
     const o = orders.find(x => x.id === id); if (!o) return; const was = o.status;
@@ -216,6 +218,7 @@
     $('dlgIn').innerHTML = `<header><div><h2 id="dlgT">${o.id} · ${esc(o.name)}</h2><div style="margin-top:6px">${pill(o.status)}</div></div>
       <button class="x" type="button" data-close aria-label="Close">✕</button></header>
       <dl><dt>Pickup</dt><dd>${o.pickup == null ? 'To be confirmed' : fmt(o.pickup)}${o.day !== sgDay() ? ' (' + o.day + ')' : ' today'}</dd>
+      ${o.phone ? `<dt>WhatsApp</dt><dd><a href="https://wa.me/65${o.phone}" target="_blank" rel="noopener">${o.phone.slice(0, 4)} ${o.phone.slice(4)}</a></dd>` : ''}
       <dt>Placed</dt><dd>${fmt(o.created)}${o.src === 'web' ? ' on the website' : ''}</dd>${o.note ? `<dt>Note</dt><dd>${esc(o.note)}</dd>` : ''}</dl>
       <table><tbody>${o.items.map(it => `<tr><td>${itemLine(it)}${itemOpts(it) ? `<br><small style="color:var(--muted)">${esc(itemOpts(it))}</small>` : ''}</td><td class="num" style="text-align:right">${money(it.price * it.qty)}</td></tr>`).join('')}
       <tr><td><b>Total</b></td><td class="num" style="text-align:right"><b>${money(o.total)}</b></td></tr></tbody></table>
@@ -228,7 +231,9 @@
   document.addEventListener('click', e => {
     const adv = e.target.closest('[data-adv]'), ref = e.target.closest('[data-refund]'), f = e.target.closest('[data-f]');
     if (adv) { const o = orders.find(x => x.id === adv.dataset.adv), s = FLOW[FLOW.indexOf(o.status) + 1];
-      update(o.id, s); toast(`${o.name}: ${LABEL[s].toLowerCase()}`); if (dlg.open) details(o.id); return; }
+      update(o.id, s); toast(`${o.name}: ${LABEL[s].toLowerCase()}`); if (dlg.open) details(o.id);
+      if (s === 'ready' && o.phone) window.open(`https://wa.me/65${o.phone}?text=${encodeURIComponent(readyMsg(o))}`, '_blank', 'noopener');
+      return; }
     if (ref) { const o = orders.find(x => x.id === ref.dataset.refund);
       if (confirm(`Refund ${money(o.total)} to ${o.name}? (This only marks it refunded. Pay the money back yourself, e.g. by PayNow.)`)) { update(o.id, 'refunded'); toast(`Refunded ${o.name}`); details(o.id); } return; }
     if (e.target.closest('[data-close]')) return dlg.close();

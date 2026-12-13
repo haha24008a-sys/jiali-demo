@@ -48,6 +48,9 @@
       <label for="coName">Your name *</label>
       <input id="coName" name="name" autocomplete="name" required aria-describedby="coNameErr">
       <p class="err" id="coNameErr" role="alert"></p>
+      <label for="coPhone">WhatsApp number * <small>(we'll message you when it's ready)</small></label>
+      <input id="coPhone" name="phone" type="tel" inputmode="tel" autocomplete="tel-national" required placeholder="8123 4567" aria-describedby="coPhoneErr">
+      <p class="err" id="coPhoneErr" role="alert"></p>
       <label for="coTime">Pickup time</label>
       <select id="coTime" name="time"></select>
       <label for="coNote">Notes <small>(less ice, allergies…)</small></label>
@@ -201,10 +204,13 @@
     const name = $('coName').value.trim();
     $('coNameErr').textContent = name ? '' : 'Please add your name so we know whose drinks these are.';
     $('coName').setAttribute('aria-invalid', !name); if (!name) return $('coName').focus();
+    const phone = sgPhone($('coPhone').value);
+    $('coPhoneErr').textContent = phone ? '' : 'Please add a Singapore mobile number, like 8123 4567.';
+    $('coPhone').setAttribute('aria-invalid', !phone); if (!phone) return $('coPhone').focus();
     const d = off(), total = sub() - d, when = $('coTime').selectedOptions[0].textContent;
     const msg = ['Hi Jia Li! I would like to order for pickup:', '',
       ...cart.map(l => { const d = desc(l); return `${l.qty}x ${byId[l.id].name}${d ? ` (${d})` : ''} ${money(unit(l) * l.qty)}`; }), '',
-      ...(d ? [`${OFF_LABEL}: -${money(d)}`] : []), `Total: ${money(total)}`, `Name: ${name}`, `Pickup: ${when}`,
+      ...(d ? [`${OFF_LABEL}: -${money(d)}`] : []), `Total: ${money(total)}`, `Name: ${name}`, `WhatsApp: ${phone}`, `Pickup: ${when}`,
       ...($('coNote').value.trim() ? [`Notes: ${$('coNote').value.trim()}`] : [])].join('\n');
     const rcpt = cart.map(l => { const d = desc(l);
       return `<li><span>${l.qty}x ${esc(byId[l.id].name)}${d ? ` <small>${esc(d)}</small>` : ''}</span><span>${money(unit(l) * l.qty)}</span></li>`; }).join('')
@@ -212,7 +218,7 @@
       + `<li class="sum"><span>Total</span><span>${money(total)}</span></li>`;
     const snap = cart.map(l => ({ ...l }));
     btn.disabled = true; btn.textContent = 'Processing…';
-    const saved = await logOrder(name, total);
+    const saved = await logOrder(name, total, phone);
     btn.disabled = false; btn.textContent = 'Checkout';
     $('sentLink').href = `https://wa.me/${WA}?text=${encodeURIComponent(msg)}`;
     $('sentLink').classList.toggle('must', !saved);
@@ -220,7 +226,7 @@
       : 'We could not reach our order system. Please tap below to send your order on WhatsApp.';
     // thank-you screen: PayNow, receipt + pickup info, then the cart empties (the order lives on in `last` and My Orders)
     last = { cart: snap, name };
-    localStorage.setItem('jiali-last', JSON.stringify(last)); localStorage.setItem('jiali-name', name);
+    localStorage.setItem('jiali-last', JSON.stringify(last)); localStorage.setItem('jiali-name', name); localStorage.setItem('jiali-phone', phone);
     let mine = []; try { mine = JSON.parse(localStorage.getItem('jiali-mine')) || []; } catch { mine = []; }
     mine.unshift({ at: Date.now(), name, when, total, saved, items: snap.map(l => ({ n: `${l.qty}x ${byId[l.id].name}`, d: desc(l), p: unit(l) * l.qty })) });
     localStorage.setItem('jiali-mine', JSON.stringify(mine.slice(0, 20)));
@@ -233,10 +239,12 @@
   // also save the order to Supabase for the staff dashboard (admin.html). WhatsApp stays the confirmation,
   // so if this save fails the order still reaches Jia Li; we only log it.
   // resolves true when the order reached the dashboard
-  const logOrder = (name, total) => {
+  // SG mobile: 8 digits starting 8 or 9; spaces, dashes and a +65 prefix are fine. Returns '' when invalid.
+  const sgPhone = v => { const d = v.replace(/\D/g, '').replace(/^65(?=\d{8}$)/, ''); return /^[89]\d{7}$/.test(d) ? d : ''; };
+  const logOrder = (name, total, phone) => {
     const db = window.JL_DB; if (!db) return Promise.resolve(false);
     const [day, min] = ($('coTime').value || '').split('|');
-    const row = { name: name.slice(0, 60), total: Math.round(total * 100) / 100, note: $('coNote').value.trim().slice(0, 300) || null,
+    const row = { name: name.slice(0, 60), phone, total: Math.round(total * 100) / 100, note: $('coNote').value.trim().slice(0, 300) || null,
       day: day || new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Singapore' }), pickup: min ? +min : null,
       items: cart.map(l => { const d = desc(l).split(', ').filter(Boolean), m = byId[l.id];
         return { id: l.id, qty: l.qty, price: unit(l), temp: m.hot !== undefined && m.iced !== undefined ? l.temp : '', opts: d.filter(x => x !== l.temp) }; }) };
@@ -250,6 +258,7 @@
   $('same').onclick = again; $('repeat').onclick = again;
   $('clear').onclick = () => { $('sent').hidden = true; render(); close(); toast('Pick your drinks from the menu'); };
   $('coName').value = localStorage.getItem('jiali-name') || '';
+  $('coPhone').value = localStorage.getItem('jiali-phone') || '';
 
   // ---- PayNow QR (SGQR / EMVCo payload with the amount locked in) ----
   const crc16 = str => { let c = 0xffff; for (const ch of str) { c ^= ch.charCodeAt(0) << 8;

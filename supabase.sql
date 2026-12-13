@@ -32,3 +32,6 @@ create policy "staff can update orders" on public.orders
 do $$ begin
   alter publication supabase_realtime add table public.orders;
 exception when duplicate_object then null; end $$;
+
+-- 2026-12-13: customer WhatsApp number (SG mobile, 8 digits) so staff can message "ready for pickup"
+alter table public.orders add column if not exists phone text check (phone ~ '^[89][0-9]{7}$');
