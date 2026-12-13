@@ -4,8 +4,8 @@
   const WA = '6588384738';
   // PayNow receiver. shortcut: assumes her PayNow is on the WhatsApp number; confirm with Jia Li (or switch to her UEN, type 2) before real use.
   const PAYNOW = { type: 0, id: '+6588384738', show: '8838 4738', name: 'Jia Li Coffee Roaster' };
-  // index = getDay(), minutes from midnight; Saturday not listed by the shop
-  const HOURS = [[540, 1050], [1140, 1320], [1140, 1320], [1140, 1320], [1140, 1320], [1140, 1320], null];
+  // index = getDay(), minutes from midnight; open Sundays only
+  const HOURS = [[540, 1050], null, null, null, null, null, null];
   const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
   const money = n => 'S$' + n.toFixed(2);
   const fmt = m => { const h = Math.floor(m / 60), mm = m % 60; return `${(h % 12) || 12}:${String(mm).padStart(2, '0')}${h >= 12 ? 'pm' : 'am'}`; };

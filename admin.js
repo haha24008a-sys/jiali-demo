@@ -16,8 +16,8 @@
   const money = n => '$' + n.toFixed(2);
   const fmt = m => { const h = Math.floor(m / 60), mm = m % 60; return `${(h % 12) || 12}:${String(mm).padStart(2, '0')}${h >= 12 ? 'pm' : 'am'}`; };
   const sgDay = (d = new Date()) => d.toLocaleDateString('en-CA', { timeZone: 'Asia/Singapore' });
-  // same opening hours as order.js; index = getDay(); Saturday not listed by the shop
-  const HOURS = [[540, 1050], [1140, 1320], [1140, 1320], [1140, 1320], [1140, 1320], [1140, 1320], null];
+  // same opening hours as order.js; index = getDay(); open Sundays only
+  const HOURS = [[540, 1050], null, null, null, null, null, null];
   const $ = id => document.getElementById(id);
 
   // ---------- store (Supabase) ----------
@@ -111,7 +111,7 @@
   // today's pickups per 30-minute slot
   const chart = list => {
     const day = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Singapore' })).getDay();
-    const [open, close] = HOURS[day] || [1140, 1320];
+    const [open, close] = HOURS[day] || HOURS[0];
     const bins = []; for (let m = open; m < close; m += 30) { const n = list.filter(o => o.pickup >= m && o.pickup < m + 30).length;
       bins.push({ v: n, x: m % 60 === 0 ? fmt(m).replace(':00', '') : '', row: `${fmt(m)}–${fmt(m + 30)}`, tip: `${n} pickup${n === 1 ? '' : 's'}` }); }
     barChart('chart', bins, { aria: `Pickups per half hour today. Busiest: ${Math.max(...bins.map(b => b.v))} orders.`, caption: 'Pickups per half hour', col: ['Time', 'Orders'], fy: v => Math.round(v) });
