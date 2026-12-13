@@ -50,7 +50,7 @@
       desc: 'Premium roasted Tie Guan Yin, steeped and served chilled over ice. Floral, with an oolong finish.' },
     { id: 'autumn', cat: 'tea', name: 'Autumn Tie Guan Yin', iced: 5, badge: 'New', img: { iced: P('d-autumn-iced') }, fb: 'jiali-11',
       desc: 'Smooth cold-brew Tie Guan Yin under sweet osmanthus cold foam.' },
-    { id: 'spring', cat: 'tea', name: 'Spring Tie Guan Yin', iced: 5.5, badge: 'New', img: { iced: P('oLTWQH01kN9Mb4vA6r6p') }, fb: 'jiali-11',
+    { id: 'spring', cat: 'tea', name: 'Spring Tie Guan Yin', iced: 5.5, badge: 'New', img: { iced: P('d-spring-iced') }, fb: 'jiali-11',
       desc: 'Slow-steeped Tie Guan Yin cold brew under velvety matcha cold foam. Roasted tea meets creamy green.' },
     // --- deal ---
     { id: 'deal', cat: 'deal', name: '2 for $10: Ice Mocha + Ice Matcha', iced: 10, badge: 'Limited', img: { iced: P('eV1uKH0SQNpureeufJUz') }, fb: 'jiali-06',
