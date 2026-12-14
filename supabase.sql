@@ -45,3 +45,31 @@ language sql security definer set search_path = public as $$
 $$;
 revoke all on function public.place_order(jsonb) from public;
 grant execute on function public.place_order(jsonb) to anon, authenticated;
+
+-- 2026-12-14: push alerts to staff phones on every new order (admin.html "Turn on alerts" -> push_subs; trigger -> notify-order function)
+create table if not exists public.push_subs (
+  endpoint   text primary key,
+  sub        jsonb not null,
+  created_at timestamptz not null default now()
+);
+alter table public.push_subs enable row level security;
+drop policy if exists "staff manage push subscriptions" on public.push_subs;
+create policy "staff manage push subscriptions" on public.push_subs
+  for all to authenticated using (true) with check (true);
+
+-- each order alerts once; the function claims it by setting this, so the public endpoint can't be used to re-send
+alter table public.orders add column if not exists notified boolean not null default false;
+
+create extension if not exists pg_net;
+create or replace function public.notify_new_order() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  perform net.http_post(
+    url := 'https://rjgctfvjcjvppdqtvaix.supabase.co/functions/v1/notify-order',
+    headers := '{"Content-Type": "application/json"}'::jsonb,
+    body := jsonb_build_object('id', new.id));
+  return new;
+end $$;
+drop trigger if exists orders_notify on public.orders;
+create trigger orders_notify after insert on public.orders
+  for each row execute function public.notify_new_order();

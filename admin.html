@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
+<link rel="manifest" href="admin.webmanifest">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Jia Li Orders">
+<meta name="theme-color" content="#2a211c">
 <title>Orders · Jia Li Coffee Roaster (staff)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -197,6 +202,7 @@ tbody tr:hover,tbody tr:focus-visible{background:#f3ece2}
     <a class="brand" href="admin.html#dashboard"><img src="assets/logo-mark.webp" width="34" height="34" alt="">
       <span>Jia Li<small>Coffee Roaster</small></span></a>
     <span class="live" data-app hidden title="New website orders appear here without refreshing"><i></i>Live</span>
+    <button class="tbtn" id="push" type="button" data-app hidden>Turn on alerts</button>
     <button class="tbtn" id="logout" type="button" data-app hidden>Sign out</button>
     <a class="tbtn" href="index.html" target="_blank" rel="noopener">Open shop ↗</a>
   </div>
@@ -283,8 +289,8 @@ tbody tr:hover,tbody tr:focus-visible{background:#f3ece2}
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="db.js"></script>
+<script src="db.js?v=2"></script>
 <script src="menu.js"></script>
-<script src="admin.js?v=5"></script>
+<script src="admin.js?v=6"></script>
 </body>
 </html>

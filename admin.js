@@ -256,12 +256,36 @@
     render();
   }).subscribe();
 
+  // ---------- push alerts (works with the dashboard closed). iPhone: only from the Home Screen app, iOS 16.4+ ----------
+  const pushBtn = $('push'), canPush = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+  const b64 = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+  const saveSub = sub => { const j = sub.toJSON(); return sb.from('push_subs').upsert({ endpoint: j.endpoint, sub: j }); };
+  const pushOn = async () => {
+    if (!canPush) return alert(/iPhone|iPad/.test(navigator.userAgent)
+      ? 'On iPhone: tap Share, then "Add to Home Screen". Open Jia Li Orders from your Home Screen, sign in and tap "Turn on alerts" there.'
+      : 'This browser cannot show order alerts. Try Chrome, or the Home Screen app on iPhone.');
+    pushBtn.disabled = true;
+    try {
+      const reg = await navigator.serviceWorker.register('sw.js', { scope: './admin.html' });
+      if (await Notification.requestPermission() !== 'granted') return toast('Alerts are blocked. Allow notifications for this app in Settings.');
+      await navigator.serviceWorker.ready;
+      const sub = await reg.pushManager.getSubscription() || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(window.JL_DB.vapid) });
+      const { error } = await saveSub(sub); if (error) throw error;
+      pushBtn.textContent = 'Alerts on'; toast('New-order alerts are on for this device');
+    } catch (e) { toast('Could not turn on alerts: ' + (e.message || e)); } finally { pushBtn.disabled = false; }
+  };
+  pushBtn.onclick = pushOn;
+  // already allowed on this device: refresh the saved subscription quietly
+  const pushInit = async () => { if (!canPush || Notification.permission !== 'granted') return;
+    const reg = await navigator.serviceWorker.getRegistration('./admin.html'), sub = reg && await reg.pushManager.getSubscription();
+    if (sub) { pushBtn.textContent = 'Alerts on'; saveSub(sub); } };
+
   // ---------- staff sign-in ----------
   const gate = $('gate'), app = document.querySelectorAll('[data-app]');
   let started = false;
   const show = signedIn => {
     gate.hidden = signedIn; app.forEach(x => x.hidden = !signedIn);
-    if (signedIn && !started) { started = true; loadAll(); live(); route(); }
+    if (signedIn && !started) { started = true; loadAll(); live(); route(); pushInit(); }
   };
   $('login').addEventListener('submit', async e => {
     e.preventDefault(); const btn = e.submitter; btn.disabled = true; $('loginErr').textContent = '';

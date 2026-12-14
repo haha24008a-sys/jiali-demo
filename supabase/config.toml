@@ -1,0 +1,3 @@
+# Called by the orders trigger (pg_net), which sends no user token. The function only acts on a fresh, not-yet-alerted order.
+[functions.notify-order]
+verify_jwt = false
