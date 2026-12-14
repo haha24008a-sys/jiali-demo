@@ -43,7 +43,7 @@
       desc: 'Bold umami matcha with golden ripe mango. A layered tropical holiday.', oat: 1, sugar: SUGAR2 },
     { id: 'guava', cat: 'matcha', name: 'Guava Matcha', iced: 6.5, badge: 'New', img: { iced: P('d-guava-iced') }, fb: 'jiali-23',
       desc: 'A vibrant tropical escape that brings a splash of pink to your matcha.', oat: 1, sugar: SUGAR2 },
-    { id: 'cocochacha', cat: 'matcha', name: 'Cocochacha', iced: 6.5, img: { iced: P('d-cocochacha-iced') }, fb: 'jiali-28',
+    { id: 'cocochacha', cat: 'matcha', name: 'Cocochacha', iced: 6.5, img: { iced: P('d-cocochacha-iced-2') }, fb: 'jiali-28',
       desc: 'Pure coconut water and quality matcha: naturally sweet, full of electrolytes and very light.' },
     // --- tea ---
     { id: 'tgy', cat: 'tea', name: 'Tie Guan Yin (Roasted)', iced: 4.5, img: { iced: P('d-tgy-iced') }, fb: 'jiali-11',
